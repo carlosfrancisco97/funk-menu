@@ -1,0 +1,118 @@
+import type { SectionConfig } from "@/types/menu";
+
+export const MENU_SECTIONS: SectionConfig[] = [
+  {
+    id: "funk",
+    title: "FUNK",
+    subtitle: {
+      es: "Resto-Club · Desayunos, Burgers & Comfort Food",
+      en: "Resto-Club · Breakfast, Burgers & Comfort Food",
+      fr: "Resto-Club · Petit-déjeuner, Burgers & Comfort Food",
+      de: "Resto-Club · Frühstück, Burger & Comfort Food",
+      pt: "Resto-Club · Café da Manhã, Burgers & Comfort Food",
+      it: "Resto-Club · Colazione, Burger & Comfort Food",
+    },
+    scheduleLabel: {
+      es: "10:00 AM – 5:00 PM",
+      en: "10:00 AM – 5:00 PM",
+      fr: "10h00 – 17h00",
+      de: "10:00 – 17:00 Uhr",
+      pt: "10:00 – 17:00",
+      it: "10:00 – 17:00",
+    },
+    openHour: 10,
+    closeHour: 17,
+  },
+  {
+    id: "verde-azzul",
+    title: "VERDE AZZUL",
+    subtitle: {
+      es: "Cocina de autor · Tierra, Mar & Fuego",
+      en: "Signature Cuisine · Earth, Sea & Fire",
+      fr: "Cuisine d'auteur · Terre, Mer & Feu",
+      de: "Autorenküche · Erde, Meer & Feuer",
+      pt: "Cozinha autoral · Terra, Mar & Fogo",
+      it: "Cucina d'autore · Terra, Mare & Fuoco",
+    },
+    scheduleLabel: {
+      es: "5:00 PM – 9:30 PM",
+      en: "5:00 PM – 9:30 PM",
+      fr: "17h00 – 21h30",
+      de: "17:00 – 21:30 Uhr",
+      pt: "17:00 – 21:30",
+      it: "17:00 – 21:30",
+    },
+    openHour: 17,
+    closeHour: 21.5,
+  },
+  {
+    id: "pizzas",
+    title: "WOOD FIRE FUNKY OVEN",
+    subtitle: {
+      es: "Pizzas al horno de leña & Panuozzos",
+      en: "Wood-Fired Pizzas & Panuozzos",
+      fr: "Pizzas au feu de bois & Panuozzos",
+      de: "Holzofen-Pizzas & Panuozzos",
+      pt: "Pizzas no forno a lenha & Panuozzos",
+      it: "Pizze al forno a legna & Panuozzi",
+    },
+    scheduleLabel: {
+      es: "2:00 PM – 9:30 PM",
+      en: "2:00 PM – 9:30 PM",
+      fr: "14h00 – 21h30",
+      de: "14:00 – 21:30 Uhr",
+      pt: "14:00 – 21:30",
+      it: "14:00 – 21:30",
+    },
+    openHour: 14,
+    closeHour: 21.5,
+  },
+  {
+    id: "drinks",
+    title: "VINOS & BEBIDAS",
+    subtitle: {
+      es: "Carta de vinos · Coctelería · Café & Smoothies",
+      en: "Wine List · Signature Cocktails · Coffee & Smoothies",
+      fr: "Carte des vins · Cocktails · Café & Smoothies",
+      de: "Weinkarte · Cocktails · Kaffee & Smoothies",
+      pt: "Carta de vinhos · Coquetéis · Café & Smoothies",
+      it: "Carta dei vini · Cocktail · Caffè & Smoothies",
+    },
+    scheduleLabel: {
+      es: "Todo el día · 10:00 AM – 9:30 PM",
+      en: "All Day · 10:00 AM – 9:30 PM",
+      fr: "Toute la journée · 10h00 – 21h30",
+      de: "Ganztägig · 10:00 – 21:30 Uhr",
+      pt: "O dia todo · 10:00 – 21:30",
+      it: "Tutto il giorno · 10:00 – 21:30",
+    },
+    openHour: 10,
+    closeHour: 22.5,
+    allDay: true,
+  },
+];
+
+/**
+ * Checks whether a section is currently open in Bacalar local time (America/Cancun, EST UTC-5).
+ */
+export function isSectionOpenNow(
+  section: SectionConfig,
+  now: Date | null
+): boolean {
+  if (!now) return false;
+  try {
+    const formatter = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Cancun",
+      hour: "numeric",
+      minute: "numeric",
+      hour12: false,
+    });
+    const parts = formatter.formatToParts(now);
+    const hour = Number(parts.find((p) => p.type === "hour")?.value ?? 0);
+    const minute = Number(parts.find((p) => p.type === "minute")?.value ?? 0);
+    const currentDecimal = hour + minute / 60;
+    return currentDecimal >= section.openHour && currentDecimal < section.closeHour;
+  } catch {
+    return false;
+  }
+}
