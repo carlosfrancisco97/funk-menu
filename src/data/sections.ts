@@ -1,4 +1,23 @@
+import type { LocalizedText } from "@/i18n/config";
 import type { SectionConfig } from "@/types/menu";
+
+export const FUNK_AM_SCHEDULE_LABEL: LocalizedText = {
+  es: "10:00 AM – 1:00 PM",
+  en: "10:00 AM – 1:00 PM",
+  fr: "10h00 – 13h00",
+  de: "10:00 – 13:00 Uhr",
+  pt: "10:00 – 13:00",
+  it: "10:00 – 13:00",
+};
+
+export const FUNK_PM_SCHEDULE_LABEL: LocalizedText = {
+  es: "1:00 PM – 5:00 PM",
+  en: "1:00 PM – 5:00 PM",
+  fr: "13h00 – 17h00",
+  de: "13:00 – 17:00 Uhr",
+  pt: "13:00 – 17:00",
+  it: "13:00 – 17:00",
+};
 
 export const MENU_SECTIONS: SectionConfig[] = [
   {
@@ -95,11 +114,8 @@ export const MENU_SECTIONS: SectionConfig[] = [
 /**
  * Checks whether a section is currently open in Bacalar local time (America/Cancun, EST UTC-5).
  */
-export function isSectionOpenNow(
-  section: SectionConfig,
-  now: Date | null
-): boolean {
-  if (!now) return false;
+export function getBacalarDecimalHour(now: Date | null): number | null {
+  if (!now) return null;
   try {
     const formatter = new Intl.DateTimeFormat("en-US", {
       timeZone: "America/Cancun",
@@ -111,17 +127,40 @@ export function isSectionOpenNow(
     const rawHour = Number(parts.find((p) => p.type === "hour")?.value ?? 0);
     const hour = rawHour === 24 ? 0 : rawHour;
     const minute = Number(parts.find((p) => p.type === "minute")?.value ?? 0);
-    const currentDecimal = hour + minute / 60;
-    return currentDecimal >= section.openHour && currentDecimal < section.closeHour;
+    return hour + minute / 60;
   } catch {
-    return false;
+    return null;
   }
+}
+
+export function isSectionOpenNow(
+  section: SectionConfig,
+  now: Date | null
+): boolean {
+  const currentDecimal = getBacalarDecimalHour(now);
+  if (currentDecimal === null) return false;
+  return (
+    currentDecimal >= section.openHour && currentDecimal < section.closeHour
+  );
 }
 
 export function isSectionIdOpen(
   sectionId: SectionConfig["id"],
-  now: Date | null
+  now: Date | null,
+  subTab?: string
 ): boolean {
+  const currentDecimal = getBacalarDecimalHour(now);
+  if (currentDecimal === null) return false;
+
+  if (sectionId === "funk" && subTab === "am") {
+    return currentDecimal >= 10 && currentDecimal < 13;
+  }
+  if (sectionId === "funk" && (subTab === "pm" || subTab === "desserts")) {
+    return currentDecimal >= 13 && currentDecimal < 17;
+  }
+
   const sec = MENU_SECTIONS.find((s) => s.id === sectionId);
-  return sec ? isSectionOpenNow(sec, now) : false;
+  return sec
+    ? currentDecimal >= sec.openHour && currentDecimal < sec.closeHour
+    : false;
 }

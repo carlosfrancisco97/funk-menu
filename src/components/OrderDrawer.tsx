@@ -183,7 +183,7 @@ export function OrderDrawer({
 
   const isItemOpen = (item: CartItem, refDate: Date | null) => {
     if (!item.sectionId) return false;
-    return isSectionIdOpen(item.sectionId, refDate);
+    return isSectionIdOpen(item.sectionId, refDate, item.subTab);
   };
 
   const handleSendWhatsApp = () => {

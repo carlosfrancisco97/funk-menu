@@ -92,6 +92,7 @@ export type HotelSpotId = "pier" | "pool" | "lagoon" | "room" | "daypass" | "oth
 export interface CartItem {
   key: string;
   sectionId: SectionId;
+  subTab?: string;
   nameEs: string;
   displayName: LocalizedText;
   detailsEs?: string;

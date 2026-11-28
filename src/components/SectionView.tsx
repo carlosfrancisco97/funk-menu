@@ -12,7 +12,14 @@ import {
 } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import { UI_STRINGS } from "@/i18n/ui";
-import { MENU_SECTIONS, isSectionOpenNow } from "@/data/sections";
+import {
+  FUNK_AM_SCHEDULE_LABEL,
+  FUNK_PM_SCHEDULE_LABEL,
+  MENU_SECTIONS,
+  getBacalarDecimalHour,
+  isSectionIdOpen,
+  isSectionOpenNow,
+} from "@/data/sections";
 import { FUNK_MENU_GROUPS } from "@/data/funk-menu";
 import { VERDE_AZZUL_MENU_GROUPS } from "@/data/verde-azzul-menu";
 import { PIZZAS_MENU_GROUPS } from "@/data/pizzas-menu";
@@ -141,7 +148,6 @@ export function SectionView({
 }: SectionViewProps) {
   const t = UI_STRINGS[locale];
   const sectionConfig = MENU_SECTIONS.find((s) => s.id === sectionId)!;
-  const isOpen = isSectionOpenNow(sectionConfig, now);
 
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const switcherRef = useRef<HTMLDivElement>(null);
@@ -151,28 +157,32 @@ export function SectionView({
   );
   const [customizingTarget, setCustomizingTarget] = useState<{
     item: MenuItem;
+    subTab?: string;
     basePrice: number;
     accent: AccentTone;
     sectionBadge: string;
   } | null>(null);
 
-  // Auto-select FUNK AM vs PM based on Bacalar time when entering
+  const isOpen =
+    sectionId === "funk"
+      ? isSectionIdOpen("funk", now, funkTab)
+      : isSectionOpenNow(sectionConfig, now);
+
+  const activeScheduleLabel =
+    sectionId === "funk"
+      ? funkTab === "am"
+        ? FUNK_AM_SCHEDULE_LABEL[locale]
+        : FUNK_PM_SCHEDULE_LABEL[locale]
+      : sectionConfig.scheduleLabel[locale];
+
+  // Auto-select FUNK AM (< 1:00 PM) vs PM (>= 1:00 PM) once when entering
+  const didAutoSelectFunkRef = useRef(false);
   useEffect(() => {
-    if (!now) return;
-    try {
-      const parts = new Intl.DateTimeFormat("en-US", {
-        timeZone: "America/Cancun",
-        hour: "numeric",
-        minute: "numeric",
-        hour12: false,
-      }).formatToParts(now);
-      const h = Number(parts.find((p) => p.type === "hour")?.value ?? 13);
-      const m = Number(parts.find((p) => p.type === "minute")?.value ?? 0);
-      const decimal = (h === 24 ? 0 : h) + m / 60;
-      setFunkTab(decimal < 12.5 ? "am" : "pm");
-    } catch {
-      // Keep default pm
-    }
+    if (didAutoSelectFunkRef.current) return;
+    const decimal = getBacalarDecimalHour(now);
+    if (decimal === null) return;
+    didAutoSelectFunkRef.current = true;
+    setFunkTab(decimal < 13 ? "am" : "pm");
   }, [now]);
 
   // Close section dropdown on outside click
@@ -345,7 +355,7 @@ export function SectionView({
             <p className="flex flex-wrap items-center gap-2 text-xs font-medium text-neutral-500">
               <span className={`inline-flex items-center gap-1 font-semibold ${headerAccentText}`}>
                 <Clock className="h-3.5 w-3.5" />
-                {sectionConfig.scheduleLabel[locale]}
+                {activeScheduleLabel}
               </span>
               {isOpen && (
                 <>
@@ -552,7 +562,7 @@ export function SectionView({
                 <strong className="font-display font-bold uppercase tracking-wide">
                   {t.closedNow}
                 </strong>{" "}
-                · {t.ordersAvailableNotice(sectionConfig.scheduleLabel[locale])}
+                · {t.ordersAvailableNotice(activeScheduleLabel)}
               </span>
             </div>
           </div>
@@ -736,6 +746,7 @@ export function SectionView({
                                   onClick={() =>
                                     setCustomizingTarget({
                                       item,
+                                      subTab: group.subTab,
                                       basePrice: effectivePrice,
                                       accent: group.accent,
                                       sectionBadge,
@@ -762,6 +773,7 @@ export function SectionView({
                                     onClick={() =>
                                       setCustomizingTarget({
                                         item,
+                                        subTab: group.subTab,
                                         basePrice: effectivePrice,
                                         accent: group.accent,
                                         sectionBadge,
@@ -807,6 +819,7 @@ export function SectionView({
                                     onClick={() =>
                                       setCustomizingTarget({
                                         item,
+                                        subTab: group.subTab,
                                         basePrice: effectivePrice,
                                         accent: group.accent,
                                         sectionBadge,
@@ -823,6 +836,7 @@ export function SectionView({
                                       onAddToCart({
                                         key: simpleCartKey,
                                         sectionId,
+                                        subTab: group.subTab,
                                         nameEs: item.name.es,
                                         displayName: item.name,
                                         price: effectivePrice,
@@ -875,6 +889,7 @@ export function SectionView({
         <ItemCustomizerModal
           item={customizingTarget.item}
           sectionId={sectionId}
+          subTab={customizingTarget.subTab}
           basePrice={customizingTarget.basePrice}
           accent={customizingTarget.accent}
           sectionBadge={customizingTarget.sectionBadge}

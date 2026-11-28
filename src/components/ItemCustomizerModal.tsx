@@ -35,6 +35,7 @@ const ACCENT_ACTIVE_RING: Record<AccentTone, string> = {
 interface ItemCustomizerModalProps {
   item: MenuItem;
   sectionId: SectionId;
+  subTab?: string;
   basePrice: number;
   accent: AccentTone;
   sectionBadge: string;
@@ -46,6 +47,7 @@ interface ItemCustomizerModalProps {
 export function ItemCustomizerModal({
   item,
   sectionId,
+  subTab,
   basePrice,
   accent,
   sectionBadge,
@@ -180,6 +182,7 @@ export function ItemCustomizerModal({
       {
         key: signature,
         sectionId,
+        subTab,
         nameEs: item.name.es,
         displayName: item.name,
         detailsEs: detailsEs || undefined,
