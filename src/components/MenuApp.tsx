@@ -208,6 +208,7 @@ export function MenuApp() {
       <OrderDrawer
         locale={locale}
         activeSection={activeSection}
+        now={now}
         items={cart}
         isOpen={drawerOpen}
         onOpen={() => setDrawerOpen(true)}

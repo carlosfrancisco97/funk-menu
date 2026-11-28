@@ -6,6 +6,9 @@ export interface UIStrings {
   heroSubtitle: string;
   hotelNote: string;
   servingNow: string;
+  closedNow: string;
+  ordersAvailableNotice: (schedule: string) => string;
+  cartClosedWarning: string;
   exploreMenu: string;
   backHome: string;
   searchPlaceholder: string;
@@ -116,6 +119,10 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     heroSubtitle: "De la mañana junto a la laguna hasta la cena bajo las estrellas.",
     hotelNote: "Puedes disfrutar nuestro menú en cualquier lugar del hotel.",
     servingNow: "Disponible ahora",
+    closedNow: "Fuera de horario",
+    ordersAvailableNotice: (s) => `Pedidos disponibles en horario de ${s}`,
+    cartClosedWarning:
+      "Hay productos fuera de horario en tu pedido. Elimínalos para poder enviarlo.",
     exploreMenu: "Ver menú",
     backHome: "Inicio",
     searchPlaceholder: "Buscar platillos, ingredientes, vinos...",
@@ -226,6 +233,10 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     heroSubtitle: "From lagoon-side mornings to wood-fired afternoons and starlit dining.",
     hotelNote: "You can enjoy our menu anywhere in the hotel.",
     servingNow: "Serving now",
+    closedNow: "Closed now",
+    ordersAvailableNotice: (s) => `Ordering available from ${s}`,
+    cartClosedWarning:
+      "Your order contains items from a menu that is currently closed. Remove them to continue.",
     exploreMenu: "Explore menu",
     backHome: "Home",
     searchPlaceholder: "Search dishes, ingredients, wines...",
@@ -336,6 +347,10 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     heroSubtitle: "Des matins au bord de la lagune jusqu'au dîner sous les étoiles.",
     hotelNote: "Vous pouvez profiter de notre menu partout dans l'hôtel.",
     servingNow: "Disponible maintenant",
+    closedNow: "Fermé actuellement",
+    ordersAvailableNotice: (s) => `Commandes disponibles de ${s}`,
+    cartClosedWarning:
+      "Votre commande contient des articles hors horaires. Supprimez-les pour envoyer.",
     exploreMenu: "Voir la carte",
     backHome: "Accueil",
     searchPlaceholder: "Rechercher plats, ingrédients, vins...",
@@ -446,6 +461,10 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     heroSubtitle: "Vom Morgen an der Lagune bis zum Abendessen unter den Sternen.",
     hotelNote: "Du kannst unsere Speisekarte überall im Hotel genießen.",
     servingNow: "Jetzt geöffnet",
+    closedNow: "Derzeit geschlossen",
+    ordersAvailableNotice: (s) => `Bestellungen möglich von ${s}`,
+    cartClosedWarning:
+      "Deine Bestellung enthält Artikel außerhalb der Öffnungszeiten. Bitte entferne sie.",
     exploreMenu: "Menü ansehen",
     backHome: "Start",
     searchPlaceholder: "Gerichte, Zutaten oder Weine suchen...",
@@ -556,6 +575,10 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     heroSubtitle: "Das manhãs à beira da lagoa ao jantar sob as estrelas.",
     hotelNote: "Você pode aproveitar nosso cardápio em qualquer lugar do hotel.",
     servingNow: "Disponível agora",
+    closedNow: "Fora do horário",
+    ordersAvailableNotice: (s) => `Pedidos disponíveis das ${s}`,
+    cartClosedWarning:
+      "Há itens fora do horário no seu pedido. Remova-os para continuar.",
     exploreMenu: "Ver cardápio",
     backHome: "Início",
     searchPlaceholder: "Buscar pratos, ingredientes, vinhos...",
@@ -666,6 +689,10 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     heroSubtitle: "Dalle mattine in laguna fino alla cena sotto le stelle.",
     hotelNote: "Puoi gustare il nostro menu ovunque nell'hotel.",
     servingNow: "Disponibile ora",
+    closedNow: "Fuori orario",
+    ordersAvailableNotice: (s) => `Ordini disponibili dalle ${s}`,
+    cartClosedWarning:
+      "Il tuo ordine contiene articoli fuori orario. Rimuovili per inviare.",
     exploreMenu: "Apri menu",
     backHome: "Home",
     searchPlaceholder: "Cerca piatti, ingredienti, vini...",

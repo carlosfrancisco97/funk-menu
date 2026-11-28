@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Check, Minus, Plus, Sparkles, X } from "lucide-react";
 import { LOCALES, type Locale, type LocalizedText } from "@/i18n/config";
 import { UI_STRINGS } from "@/i18n/ui";
-import type { AccentTone, CartItem, MenuItem } from "@/types/menu";
+import type { AccentTone, CartItem, MenuItem, SectionId } from "@/types/menu";
 
 function formatPrice(amount: number) {
   return `$${amount.toLocaleString("es-MX")}`;
@@ -34,6 +34,7 @@ const ACCENT_ACTIVE_RING: Record<AccentTone, string> = {
 
 interface ItemCustomizerModalProps {
   item: MenuItem;
+  sectionId: SectionId;
   basePrice: number;
   accent: AccentTone;
   sectionBadge: string;
@@ -44,6 +45,7 @@ interface ItemCustomizerModalProps {
 
 export function ItemCustomizerModal({
   item,
+  sectionId,
   basePrice,
   accent,
   sectionBadge,
@@ -177,6 +179,7 @@ export function ItemCustomizerModal({
     onConfirm(
       {
         key: signature,
+        sectionId,
         nameEs: item.name.es,
         displayName: item.name,
         detailsEs: detailsEs || undefined,

@@ -543,10 +543,26 @@ export function SectionView({
 
       {/* MENU CONTENT */}
       <main className="mx-auto max-w-3xl px-4 pb-28 pt-6 sm:px-6">
+        {/* Out-of-hours banner: guests can browse freely, ordering opens on schedule */}
+        {now !== null && !isOpen && (
+          <div className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-amber-200/90 bg-amber-50/70 px-4 py-3 text-xs text-amber-900">
+            <div className="flex items-center gap-2">
+              <Clock className="h-4 w-4 shrink-0 text-amber-700" />
+              <span className="font-medium">
+                <strong className="font-display font-bold uppercase tracking-wide">
+                  {t.closedNow}
+                </strong>{" "}
+                · {t.ordersAvailableNotice(sectionConfig.scheduleLabel[locale])}
+              </span>
+            </div>
+          </div>
+        )}
+
         {sectionId === "drinks" && drinksTab === "wines" ? (
           <WineListView
             wines={WINE_LIST}
             locale={locale}
+            isOpen={isOpen}
             cart={cart}
             onAddToCart={onAddToCart}
             onIncrement={onIncrement}
@@ -711,8 +727,8 @@ export function SectionView({
                             )}
                           </div>
 
-                          {/* Quick Order Action */}
-                          {typeof effectivePrice === "number" && (
+                          {/* Quick Order Action — only enabled during section opening hours */}
+                          {isOpen && typeof effectivePrice === "number" && (
                             <div className="mt-3.5 flex items-center justify-end gap-1.5 pt-1">
                               {hasConfigurator ? (
                                 <button
@@ -806,6 +822,7 @@ export function SectionView({
                                     onClick={() =>
                                       onAddToCart({
                                         key: simpleCartKey,
+                                        sectionId,
                                         nameEs: item.name.es,
                                         displayName: item.name,
                                         price: effectivePrice,
@@ -854,9 +871,10 @@ export function SectionView({
       </main>
 
       {/* Item Customizer Sheet (Choices, Tacos Mix & Match, Extras, Per-Item Note) */}
-      {customizingTarget && (
+      {isOpen && customizingTarget && (
         <ItemCustomizerModal
           item={customizingTarget.item}
+          sectionId={sectionId}
           basePrice={customizingTarget.basePrice}
           accent={customizingTarget.accent}
           sectionBadge={customizingTarget.sectionBadge}
@@ -872,6 +890,7 @@ export function SectionView({
 function WineListView({
   wines,
   locale,
+  isOpen,
   cart,
   onAddToCart,
   onIncrement,
@@ -879,6 +898,7 @@ function WineListView({
 }: {
   wines: WineItem[];
   locale: Locale;
+  isOpen: boolean;
   cart: CartItem[];
   onAddToCart: (item: Omit<CartItem, "quantity">, qty?: number) => void;
   onIncrement: (key: string) => void;
@@ -975,70 +995,26 @@ function WineListView({
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {(() => {
-                      const glassKey = `wine:${wine.id}:glass`;
-                      const glassEntry = cart.find((c) => c.key === glassKey);
-                      return glassEntry ? (
-                        <div className="inline-flex items-center gap-1 rounded-full bg-[#2847B8] px-1.5 py-1 text-white">
-                          <button
-                            type="button"
-                            onClick={() => onDecrement(glassKey)}
-                            className="flex h-5 w-5 items-center justify-center rounded-full bg-white/15"
-                          >
-                            <Minus className="h-3 w-3" />
-                          </button>
-                          <span className="px-1 font-display text-[11px] font-bold">
-                            {glassEntry.quantity} {t.glassLabel}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => onIncrement(glassKey)}
-                            className="flex h-5 w-5 items-center justify-center rounded-full bg-white/25"
-                          >
-                            <Plus className="h-3 w-3" />
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onAddToCart({
-                              key: glassKey,
-                              nameEs: `${wine.name} (Copa)`,
-                              displayName: makeWineDisplayName(wine.name, "glass"),
-                              price: wine.glassPrice,
-                              sectionLabel: "Vinos",
-                            })
-                          }
-                          className="rounded-full border border-[#2847B8]/25 bg-white px-2.5 py-1 font-display text-[11px] font-semibold text-[#2847B8] transition hover:bg-[#2847B8] hover:text-white"
-                        >
-                          {t.order.addGlass}
-                        </button>
-                      );
-                    })()}
-
-                    {wine.bottlePrice &&
-                      (() => {
-                        const bottleKey = `wine:${wine.id}:bottle`;
-                        const bottleEntry = cart.find(
-                          (c) => c.key === bottleKey
-                        );
-                        return bottleEntry ? (
+                  {isOpen && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {(() => {
+                        const glassKey = `wine:${wine.id}:glass`;
+                        const glassEntry = cart.find((c) => c.key === glassKey);
+                        return glassEntry ? (
                           <div className="inline-flex items-center gap-1 rounded-full bg-[#2847B8] px-1.5 py-1 text-white">
                             <button
                               type="button"
-                              onClick={() => onDecrement(bottleKey)}
+                              onClick={() => onDecrement(glassKey)}
                               className="flex h-5 w-5 items-center justify-center rounded-full bg-white/15"
                             >
                               <Minus className="h-3 w-3" />
                             </button>
                             <span className="px-1 font-display text-[11px] font-bold">
-                              {bottleEntry.quantity} {t.bottleLabel}
+                              {glassEntry.quantity} {t.glassLabel}
                             </span>
                             <button
                               type="button"
-                              onClick={() => onIncrement(bottleKey)}
+                              onClick={() => onIncrement(glassKey)}
                               className="flex h-5 w-5 items-center justify-center rounded-full bg-white/25"
                             >
                               <Plus className="h-3 w-3" />
@@ -1049,23 +1025,74 @@ function WineListView({
                             type="button"
                             onClick={() =>
                               onAddToCart({
-                                key: bottleKey,
-                                nameEs: `${wine.name} (Botella)`,
+                                key: glassKey,
+                                sectionId: "drinks",
+                                nameEs: `${wine.name} (Copa)`,
                                 displayName: makeWineDisplayName(
                                   wine.name,
-                                  "bottle"
+                                  "glass"
                                 ),
-                                price: wine.bottlePrice!,
+                                price: wine.glassPrice,
                                 sectionLabel: "Vinos",
                               })
                             }
                             className="rounded-full border border-[#2847B8]/25 bg-white px-2.5 py-1 font-display text-[11px] font-semibold text-[#2847B8] transition hover:bg-[#2847B8] hover:text-white"
                           >
-                            {t.order.addBottle}
+                            {t.order.addGlass}
                           </button>
                         );
                       })()}
-                  </div>
+
+                      {wine.bottlePrice &&
+                        (() => {
+                          const bottleKey = `wine:${wine.id}:bottle`;
+                          const bottleEntry = cart.find(
+                            (c) => c.key === bottleKey
+                          );
+                          return bottleEntry ? (
+                            <div className="inline-flex items-center gap-1 rounded-full bg-[#2847B8] px-1.5 py-1 text-white">
+                              <button
+                                type="button"
+                                onClick={() => onDecrement(bottleKey)}
+                                className="flex h-5 w-5 items-center justify-center rounded-full bg-white/15"
+                              >
+                                <Minus className="h-3 w-3" />
+                              </button>
+                              <span className="px-1 font-display text-[11px] font-bold">
+                                {bottleEntry.quantity} {t.bottleLabel}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => onIncrement(bottleKey)}
+                                className="flex h-5 w-5 items-center justify-center rounded-full bg-white/25"
+                              >
+                                <Plus className="h-3 w-3" />
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onAddToCart({
+                                  key: bottleKey,
+                                  sectionId: "drinks",
+                                  nameEs: `${wine.name} (Botella)`,
+                                  displayName: makeWineDisplayName(
+                                    wine.name,
+                                    "bottle"
+                                  ),
+                                  price: wine.bottlePrice!,
+                                  sectionLabel: "Vinos",
+                                })
+                              }
+                              className="rounded-full border border-[#2847B8]/25 bg-white px-2.5 py-1 font-display text-[11px] font-semibold text-[#2847B8] transition hover:bg-[#2847B8] hover:text-white"
+                            >
+                              {t.order.addBottle}
+                            </button>
+                          );
+                        })()}
+                    </div>
+                  )}
                 </div>
               </div>
             </article>
@@ -1105,46 +1132,52 @@ function WineListView({
                       {wine.description[locale]}
                     </p>
                   </div>
-                  <div className="mt-3 flex justify-end">
-                    {glassEntry ? (
-                      <div className="inline-flex items-center gap-1.5 rounded-full bg-[#2847B8] px-1.5 py-1 text-white">
+                  {isOpen && (
+                    <div className="mt-3 flex justify-end">
+                      {glassEntry ? (
+                        <div className="inline-flex items-center gap-1.5 rounded-full bg-[#2847B8] px-1.5 py-1 text-white">
+                          <button
+                            type="button"
+                            onClick={() => onDecrement(glassKey)}
+                            className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15"
+                          >
+                            <Minus className="h-3 w-3" />
+                          </button>
+                          <span className="min-w-[1.25rem] text-center font-display text-xs font-bold">
+                            {glassEntry.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onIncrement(glassKey)}
+                            className="flex h-6 w-6 items-center justify-center rounded-full bg-white/25"
+                          >
+                            <Plus className="h-3 w-3" />
+                          </button>
+                        </div>
+                      ) : (
                         <button
                           type="button"
-                          onClick={() => onDecrement(glassKey)}
-                          className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15"
-                        >
-                          <Minus className="h-3 w-3" />
-                        </button>
-                        <span className="min-w-[1.25rem] text-center font-display text-xs font-bold">
-                          {glassEntry.quantity}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => onIncrement(glassKey)}
-                          className="flex h-6 w-6 items-center justify-center rounded-full bg-white/25"
+                          onClick={() =>
+                            onAddToCart({
+                              key: glassKey,
+                              sectionId: "drinks",
+                              nameEs: `${wine.name} (Copa)`,
+                              displayName: makeWineDisplayName(
+                                wine.name,
+                                "glass"
+                              ),
+                              price: wine.glassPrice,
+                              sectionLabel: "Vinos",
+                            })
+                          }
+                          className="inline-flex items-center gap-1 rounded-full border border-[#2847B8]/25 bg-white px-3 py-1 font-display text-[11px] font-semibold uppercase tracking-[0.08em] text-[#2847B8] transition hover:bg-[#2847B8] hover:text-white"
                         >
                           <Plus className="h-3 w-3" />
+                          <span>{t.order.add}</span>
                         </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onAddToCart({
-                            key: glassKey,
-                            nameEs: `${wine.name} (Copa)`,
-                            displayName: makeWineDisplayName(wine.name, "glass"),
-                            price: wine.glassPrice,
-                            sectionLabel: "Vinos",
-                          })
-                        }
-                        className="inline-flex items-center gap-1 rounded-full border border-[#2847B8]/25 bg-white px-3 py-1 font-display text-[11px] font-semibold uppercase tracking-[0.08em] text-[#2847B8] transition hover:bg-[#2847B8] hover:text-white"
-                      >
-                        <Plus className="h-3 w-3" />
-                        <span>{t.order.add}</span>
-                      </button>
-                    )}
-                  </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               );
             })}

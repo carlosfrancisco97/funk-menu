@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   ArrowUpRight,
   Banknote,
+  Clock,
   ConciergeBell,
   CreditCard,
   MapPin,
@@ -19,6 +20,7 @@ import {
 import type { Locale } from "@/i18n/config";
 import { LOCALE_META } from "@/i18n/config";
 import { UI_STRINGS } from "@/i18n/ui";
+import { isSectionIdOpen } from "@/data/sections";
 import type { CartItem, HotelSpotId, SectionId } from "@/types/menu";
 
 const RECEPTION_WHATSAPP = "529833140001";
@@ -112,6 +114,7 @@ function formatPrice(amount: number) {
 interface OrderDrawerProps {
   locale: Locale;
   activeSection: SectionId | null;
+  now: Date | null;
   items: CartItem[];
   isOpen: boolean;
   onOpen: () => void;
@@ -131,6 +134,7 @@ interface OrderDrawerProps {
 export function OrderDrawer({
   locale,
   activeSection,
+  now,
   items,
   isOpen,
   onOpen,
@@ -177,7 +181,17 @@ export function OrderDrawer({
     return base;
   };
 
+  const isItemOpen = (item: CartItem, refDate: Date | null) => {
+    if (!item.sectionId) return false;
+    return isSectionIdOpen(item.sectionId, refDate);
+  };
+
   const handleSendWhatsApp = () => {
+    const freshNow = new Date();
+    if (items.length === 0 || items.some((i) => !isItemOpen(i, freshNow))) {
+      return;
+    }
+
     const locationEs = buildLocationEs();
     const lines: string[] = [];
 
@@ -236,15 +250,19 @@ export function OrderDrawer({
   const hasDrink = items.some(
     (item) => item.sectionLabel === "Bebidas" || item.sectionLabel === "Vinos"
   );
+  const hasClosedItems = items.some((item) => !isItemOpen(item, now));
+  const isCurrentSectionOpen =
+    activeSection !== null && isSectionIdOpen(activeSection, now);
   const canSendOrder =
     items.length > 0 &&
+    !hasClosedItems &&
     Boolean(spot) &&
     !needsOtherDetail &&
     hasName &&
     hasRoom &&
     hasPayment;
 
-  const showFloatingBar = totalCount > 0 || activeSection !== null;
+  const showFloatingBar = totalCount > 0 || isCurrentSectionOpen;
 
   return (
     <>
@@ -352,18 +370,31 @@ export function OrderDrawer({
                   </div>
 
                   {items.map((item) => {
+                    const itemOpen = isItemOpen(item, now);
                     const showNoteInput =
                       Boolean(openNoteKeys[item.key]) || Boolean(item.note);
                     return (
                       <div
                         key={item.key}
-                        className="rounded-2xl border border-neutral-200/80 bg-white px-3.5 py-2.5"
+                        className={`rounded-2xl border bg-white px-3.5 py-2.5 ${
+                          itemOpen
+                            ? "border-neutral-200/80"
+                            : "border-amber-300 bg-amber-50/40"
+                        }`}
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0 flex-1">
-                            <p className="font-display text-sm font-bold text-neutral-900">
-                              {item.displayName[locale]}
-                            </p>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <p className="font-display text-sm font-bold text-neutral-900">
+                                {item.displayName[locale]}
+                              </p>
+                              {!itemOpen && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                                  <Clock className="h-2.5 w-2.5" />
+                                  {t.closedNow}
+                                </span>
+                              )}
+                            </div>
                             {item.detailsLocalized?.[locale] && (
                               <p className="mt-0.5 text-xs font-medium text-neutral-600">
                                 {item.detailsLocalized[locale]}
@@ -613,10 +644,16 @@ export function OrderDrawer({
                 </div>
               )}
 
-              {!canSendOrder && (
-                <p className="mb-2 text-center text-[11px] font-medium text-amber-700">
-                  {t.order.selectSpotHint}
+              {hasClosedItems ? (
+                <p className="mb-2 text-center text-[11px] font-semibold text-amber-800">
+                  {t.cartClosedWarning}
                 </p>
+              ) : (
+                !canSendOrder && (
+                  <p className="mb-2 text-center text-[11px] font-medium text-amber-700">
+                    {t.order.selectSpotHint}
+                  </p>
+                )
               )}
 
               <button

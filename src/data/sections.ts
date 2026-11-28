@@ -87,7 +87,7 @@ export const MENU_SECTIONS: SectionConfig[] = [
       it: "Tutto il giorno · 10:00 – 21:30",
     },
     openHour: 10,
-    closeHour: 22.5,
+    closeHour: 21.5,
     allDay: true,
   },
 ];
@@ -108,11 +108,20 @@ export function isSectionOpenNow(
       hour12: false,
     });
     const parts = formatter.formatToParts(now);
-    const hour = Number(parts.find((p) => p.type === "hour")?.value ?? 0);
+    const rawHour = Number(parts.find((p) => p.type === "hour")?.value ?? 0);
+    const hour = rawHour === 24 ? 0 : rawHour;
     const minute = Number(parts.find((p) => p.type === "minute")?.value ?? 0);
     const currentDecimal = hour + minute / 60;
     return currentDecimal >= section.openHour && currentDecimal < section.closeHour;
   } catch {
     return false;
   }
+}
+
+export function isSectionIdOpen(
+  sectionId: SectionConfig["id"],
+  now: Date | null
+): boolean {
+  const sec = MENU_SECTIONS.find((s) => s.id === sectionId);
+  return sec ? isSectionOpenNow(sec, now) : false;
 }
