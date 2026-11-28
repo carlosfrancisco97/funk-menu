@@ -1,11 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
+  Check,
+  ChevronDown,
   Clock,
-  Search,
-  X,
+  Minus,
+  PencilLine,
+  Plus,
 } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import { UI_STRINGS } from "@/i18n/ui";
@@ -16,11 +19,14 @@ import { PIZZAS_MENU_GROUPS } from "@/data/pizzas-menu";
 import { DRINKS_MENU_GROUPS, WINE_LIST } from "@/data/drinks-menu";
 import type {
   AccentTone,
+  CartItem,
   MenuGroup,
+  MenuItem,
   SectionId,
   WineItem,
 } from "@/types/menu";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { ItemCustomizerModal } from "./ItemCustomizerModal";
 import {
   FunkSquiggle,
   VerdeHeartDivider,
@@ -38,10 +44,20 @@ interface SectionViewProps {
   onSelectSection: (section: SectionId) => void;
   onBackHome: () => void;
   now: Date | null;
+  cart: CartItem[];
+  onAddToCart: (item: Omit<CartItem, "quantity">, qty?: number) => void;
+  onIncrement: (key: string) => void;
+  onDecrement: (key: string) => void;
 }
 
 function formatPrice(amount: number) {
   return `$${amount.toLocaleString("es-MX")}`;
+}
+
+function parseGroupPrice(priceNote?: string): number | undefined {
+  if (!priceNote) return undefined;
+  const cleaned = Number(priceNote.replace(/[^\d.]/g, ""));
+  return Number.isFinite(cleaned) && cleaned > 0 ? cleaned : undefined;
 }
 
 const ACCENT_TEXT: Record<AccentTone, string> = {
@@ -64,6 +80,17 @@ const ACCENT_BORDER: Record<AccentTone, string> = {
   pink: "border-[#C92A8F]/20",
   mint: "border-[#0D8A6A]/20",
   ink: "border-neutral-200",
+};
+
+const ACCENT_SOLID_BG: Record<AccentTone, string> = {
+  cobalt: "bg-[#1542D8] text-white",
+  cerulean: "bg-[#0B74E8] text-white",
+  sage: "bg-[#3F7D58] text-white",
+  terracotta: "bg-[#C4703F] text-white",
+  ocean: "bg-[#2847B8] text-white",
+  pink: "bg-[#C92A8F] text-white",
+  mint: "bg-[#0D8A6A] text-white",
+  ink: "bg-neutral-900 text-white",
 };
 
 const ACCENT_SUBTLE_BG: Record<AccentTone, string> = {
@@ -107,99 +134,189 @@ export function SectionView({
   onSelectSection,
   onBackHome,
   now,
+  cart,
+  onAddToCart,
+  onIncrement,
+  onDecrement,
 }: SectionViewProps) {
   const t = UI_STRINGS[locale];
   const sectionConfig = MENU_SECTIONS.find((s) => s.id === sectionId)!;
   const isOpen = isSectionOpenNow(sectionConfig, now);
 
-  const [search, setSearch] = useState("");
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+  const switcherRef = useRef<HTMLDivElement>(null);
   const [funkTab, setFunkTab] = useState<"am" | "pm" | "desserts">("pm");
-  const [vaTab, setVaTab] = useState<"all" | "food" | "desserts">("all");
-  const [pizzaTab, setPizzaTab] = useState<"all" | "pizzas" | "panuozzos">("all");
-  const [drinksTab, setDrinksTab] = useState<"wines" | "cocktails" | "fresh">("wines");
-  const [wineCat, setWineCat] = useState<
-    "all" | "sparkling" | "white" | "rose" | "red" | "house"
-  >("all");
+  const [drinksTab, setDrinksTab] = useState<"wines" | "cocktails" | "fresh">(
+    "wines"
+  );
+  const [customizingTarget, setCustomizingTarget] = useState<{
+    item: MenuItem;
+    basePrice: number;
+    accent: AccentTone;
+    sectionBadge: string;
+  } | null>(null);
+
+  // Auto-select FUNK AM vs PM based on Bacalar time when entering
+  useEffect(() => {
+    if (!now) return;
+    try {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/Cancun",
+        hour: "numeric",
+        minute: "numeric",
+        hour12: false,
+      }).formatToParts(now);
+      const h = Number(parts.find((p) => p.type === "hour")?.value ?? 13);
+      const m = Number(parts.find((p) => p.type === "minute")?.value ?? 0);
+      const decimal = (h === 24 ? 0 : h) + m / 60;
+      setFunkTab(decimal < 12.5 ? "am" : "pm");
+    } catch {
+      // Keep default pm
+    }
+  }, [now]);
+
+  // Close section dropdown on outside click
+  useEffect(() => {
+    function onDocClick(e: MouseEvent) {
+      if (
+        switcherRef.current &&
+        !switcherRef.current.contains(e.target as Node)
+      ) {
+        setSwitcherOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", onDocClick);
+    return () => document.removeEventListener("mousedown", onDocClick);
+  }, []);
 
   const handleSectionSwitch = (next: SectionId) => {
-    setSearch("");
+    setSwitcherOpen(false);
     onSelectSection(next);
   };
 
-  // Filtered menu groups for non-wine views
+  // Menu groups: full continuous scroll for VerdeAzzul & Pizzas; underline sub-tabs for FUNK & Drinks
   const activeGroups = useMemo(() => {
-    let source: MenuGroup[] = [];
     if (sectionId === "funk") {
-      source = FUNK_MENU_GROUPS.filter((g) => g.subTab === funkTab);
-    } else if (sectionId === "verde-azzul") {
-      source =
-        vaTab === "all"
-          ? VERDE_AZZUL_MENU_GROUPS
-          : VERDE_AZZUL_MENU_GROUPS.filter((g) => g.subTab === vaTab);
-    } else if (sectionId === "pizzas") {
-      source =
-        pizzaTab === "all"
-          ? PIZZAS_MENU_GROUPS
-          : PIZZAS_MENU_GROUPS.filter((g) => g.subTab === pizzaTab);
-    } else if (sectionId === "drinks" && drinksTab !== "wines") {
-      source = DRINKS_MENU_GROUPS.filter((g) => g.subTab === drinksTab);
+      return FUNK_MENU_GROUPS.filter((g) => g.subTab === funkTab);
     }
-
-    const q = search.trim().toLowerCase();
-    if (!q) return source;
-
-    return source
-      .map((group) => ({
-        ...group,
-        items: group.items.filter((item) => {
-          const nameMatch = item.name[locale].toLowerCase().includes(q);
-          const descMatch = item.description?.[locale]
-            .toLowerCase()
-            .includes(q);
-          const optMatch = item.options?.some((o) =>
-            o[locale].toLowerCase().includes(q)
-          );
-          return nameMatch || Boolean(descMatch) || Boolean(optMatch);
-        }),
-      }))
-      .filter((g) => g.items.length > 0);
-  }, [sectionId, funkTab, vaTab, pizzaTab, drinksTab, search, locale]);
-
-  // Filtered wines
-  const filteredWines = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return WINE_LIST.filter((wine) => {
-      if (wineCat !== "all" && wine.category !== wineCat) return false;
-      if (!q) return true;
-      return (
-        wine.name.toLowerCase().includes(q) ||
-        wine.origin[locale].toLowerCase().includes(q) ||
-        wine.description[locale].toLowerCase().includes(q) ||
-        Boolean(wine.pairing?.[locale].toLowerCase().includes(q))
-      );
-    });
-  }, [wineCat, search, locale]);
+    if (sectionId === "verde-azzul") {
+      return VERDE_AZZUL_MENU_GROUPS;
+    }
+    if (sectionId === "pizzas") {
+      return PIZZAS_MENU_GROUPS;
+    }
+    if (sectionId === "drinks" && drinksTab !== "wines") {
+      return DRINKS_MENU_GROUPS.filter((g) => g.subTab === drinksTab);
+    }
+    return [];
+  }, [sectionId, funkTab, drinksTab]);
 
   const sectionShortLabel = (id: SectionId) => {
     if (id === "funk") return "FUNK";
     if (id === "verde-azzul") return "VerdeAzzul";
-    if (id === "pizzas") return "Pizzas";
-    return t.subTabs.drinksWines + " & Drinks";
+    if (id === "pizzas") return "Wood Fire Pizzas";
+    return `${t.subTabs.drinksWines} & Drinks`;
   };
+
+  const sectionDotColor = (id: SectionId) => {
+    if (id === "funk") return "bg-[#1542D8]";
+    if (id === "verde-azzul") return "bg-[#3F7D58]";
+    if (id === "pizzas") return "bg-[#C4703F]";
+    return "bg-[#2847B8]";
+  };
+
+  const headerAccentText =
+    sectionId === "funk"
+      ? "text-[#1542D8]"
+      : sectionId === "verde-azzul"
+        ? "text-[#3F7D58]"
+        : sectionId === "pizzas"
+          ? "text-[#B55426]"
+          : "text-[#2847B8]";
 
   return (
     <div className="min-h-screen bg-white text-neutral-900">
-      {/* Sticky Top Navigation */}
-      <header className="sticky top-0 z-40 border-b border-neutral-200/80 bg-white/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
-          <button
-            type="button"
-            onClick={onBackHome}
-            className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-700 transition hover:border-neutral-300 hover:bg-neutral-50"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>{t.backHome}</span>
-          </button>
+      {/* Single-Row Sticky Top Bar (Back + Carta Dropdown + Language) */}
+      <header className="sticky top-0 z-40 border-b border-neutral-200/70 bg-white/92 backdrop-blur-xl">
+        <div className="mx-auto flex h-[54px] max-w-3xl items-center justify-between gap-2 px-4 sm:px-6">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onBackHome}
+              aria-label={t.backHome}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200/90 bg-white text-neutral-700 transition hover:border-neutral-300 hover:bg-neutral-50"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+
+            {/* Compact Carta Switcher Dropdown */}
+            <div ref={switcherRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setSwitcherOpen((prev) => !prev)}
+                aria-expanded={switcherOpen}
+                className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 font-display text-sm font-extrabold tracking-wide text-neutral-950 transition hover:bg-neutral-100/80"
+              >
+                <span
+                  className={`h-2 w-2 rounded-full ${sectionDotColor(sectionId)}`}
+                />
+                <span>{sectionShortLabel(sectionId)}</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 text-neutral-400 transition-transform ${
+                    switcherOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {switcherOpen && (
+                <div
+                  role="menu"
+                  className="absolute left-0 mt-2 w-64 overflow-hidden rounded-2xl border border-neutral-200/90 bg-white p-1.5 shadow-xl shadow-black/10 z-50"
+                >
+                  {MENU_SECTIONS.map((sec) => {
+                    const active = sec.id === sectionId;
+                    const secOpen = isSectionOpenNow(sec, now);
+                    return (
+                      <button
+                        key={sec.id}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => handleSectionSwitch(sec.id)}
+                        className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left transition ${
+                          active
+                            ? "bg-neutral-100/90 font-semibold text-neutral-950"
+                            : "text-neutral-700 hover:bg-neutral-50"
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`h-2 w-2 shrink-0 rounded-full ${sectionDotColor(sec.id)}`}
+                            />
+                            <span className="truncate font-display text-xs font-bold">
+                              {sectionShortLabel(sec.id)}
+                            </span>
+                            {secOpen && (
+                              <span
+                                className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500"
+                                title={t.servingNow}
+                              />
+                            )}
+                          </div>
+                          <p className="mt-0.5 pl-4 text-[11px] text-neutral-400">
+                            {sec.scheduleLabel[locale]}
+                          </p>
+                        </div>
+                        {active && (
+                          <Check className="h-3.5 w-3.5 shrink-0 text-neutral-900" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
 
           <LanguageSwitcher
             locale={locale}
@@ -207,44 +324,12 @@ export function SectionView({
             ariaLabel={t.languageLabel}
           />
         </div>
-
-        {/* Quick 4-Section Switcher Bar */}
-        <div className="border-t border-neutral-100">
-          <div className="no-scrollbar mx-auto flex max-w-3xl gap-1.5 overflow-x-auto px-4 py-2 sm:px-6">
-            {MENU_SECTIONS.map((sec) => {
-              const active = sec.id === sectionId;
-              const activeClass =
-                sec.id === "funk"
-                  ? "bg-[#1542D8] text-white"
-                  : sec.id === "verde-azzul"
-                  ? "bg-[#3F7D58] text-white"
-                  : sec.id === "pizzas"
-                  ? "bg-[#C4703F] text-white"
-                  : "bg-neutral-900 text-white";
-
-              return (
-                <button
-                  key={sec.id}
-                  type="button"
-                  onClick={() => handleSectionSwitch(sec.id)}
-                  className={`shrink-0 rounded-full px-3.5 py-1.5 font-display text-xs font-semibold tracking-wide transition ${
-                    active
-                      ? activeClass
-                      : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200/70 hover:text-neutral-900"
-                  }`}
-                >
-                  {sectionShortLabel(sec.id)}
-                </button>
-              );
-            })}
-          </div>
-        </div>
       </header>
 
-      {/* SECTION-SPECIFIC VISUAL HERO */}
+      {/* SECTION-SPECIFIC VISUAL HERO (Clean inline typography instead of badge pills) */}
       {sectionId === "funk" && (
         <section className="mx-auto max-w-3xl">
-          <div className="relative overflow-hidden sm:mt-4 sm:mx-6 sm:rounded-3xl">
+          <div className="overflow-hidden bg-[#FAF9F6] sm:mx-6 sm:mt-4 sm:rounded-3xl">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={
@@ -253,31 +338,36 @@ export function SectionView({
                   : "/images/brand/funk-pm-banner.png"
               }
               alt="FUNK Resto-Club"
-              className="h-36 w-full object-cover object-left sm:h-48"
+              className="h-auto w-full object-contain"
             />
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 sm:px-6">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1542D8]/10 px-3 py-1 text-xs font-semibold text-[#1542D8]">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 pt-3.5 sm:px-6">
+            <p className="flex flex-wrap items-center gap-2 text-xs font-medium text-neutral-500">
+              <span className={`inline-flex items-center gap-1 font-semibold ${headerAccentText}`}>
                 <Clock className="h-3.5 w-3.5" />
                 {sectionConfig.scheduleLabel[locale]}
               </span>
               {isOpen && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  {t.servingNow}
-                </span>
+                <>
+                  <span className="text-neutral-300">·</span>
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    {t.servingNow}
+                  </span>
+                </>
               )}
-            </div>
-            <p className="font-script text-lg text-[#0B74E8]">
-              {t.hotelNote}
             </p>
+            {locale !== "en" && (
+              <p className="font-script text-base text-[#0B74E8]">
+                {t.hotelNote}
+              </p>
+            )}
           </div>
         </section>
       )}
 
       {sectionId === "verde-azzul" && (
-        <section className="relative mx-auto max-w-3xl overflow-hidden px-4 pb-2 pt-7 sm:px-6 sm:pt-9">
+        <section className="relative mx-auto max-w-3xl overflow-hidden px-4 pb-1 pt-7 sm:px-6 sm:pt-9">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/brand/verde-azzul-brush.png"
@@ -292,44 +382,50 @@ export function SectionView({
               alt="VERDE AZZUL"
               className="h-14 w-auto object-contain mix-blend-multiply sm:h-16"
             />
-            <p className="mt-3 text-sm text-neutral-600">
+            <p className="mt-2.5 text-sm text-neutral-600">
               {sectionConfig.subtitle[locale]}
             </p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3F7D58]/10 px-3 py-1 text-xs font-semibold text-[#3F7D58]">
+            <p className="mt-2 flex flex-wrap items-center gap-2 text-xs font-medium text-neutral-500">
+              <span className="inline-flex items-center gap-1 font-semibold text-[#3F7D58]">
                 <Clock className="h-3.5 w-3.5" />
                 {sectionConfig.scheduleLabel[locale]}
               </span>
               {isOpen && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  {t.servingNow}
-                </span>
+                <>
+                  <span className="text-neutral-300">·</span>
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    {t.servingNow}
+                  </span>
+                </>
               )}
-            </div>
+            </p>
           </div>
         </section>
       )}
 
       {sectionId === "pizzas" && (
-        <section className="mx-auto max-w-3xl px-4 pb-2 pt-6 sm:px-6 sm:pt-8">
-          <div className="relative overflow-hidden rounded-3xl border border-[#C4703F]/25 bg-gradient-to-br from-[#FFF8F2] via-white to-[#FFEDE0] p-6 sm:p-8">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C4703F]/15 px-3 py-1 text-xs font-semibold text-[#B55426]">
+        <section className="mx-auto max-w-3xl px-4 pb-1 pt-5 sm:px-6 sm:pt-7">
+          <div className="relative overflow-hidden rounded-3xl border border-[#C4703F]/20 bg-gradient-to-br from-[#FFF8F2] via-white to-[#FFEDE0] p-6 sm:p-8">
+            <p className="flex flex-wrap items-center gap-2 text-xs font-medium text-neutral-500">
+              <span className="inline-flex items-center gap-1 font-semibold text-[#B55426]">
                 <Clock className="h-3.5 w-3.5" />
                 {sectionConfig.scheduleLabel[locale]}
               </span>
               {isOpen && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-emerald-700 shadow-xs">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  {t.servingNow}
-                </span>
+                <>
+                  <span className="text-[#C4703F]/40">·</span>
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    {t.servingNow}
+                  </span>
+                </>
               )}
-            </div>
-            <h1 className="mt-4 font-display text-3xl font-extrabold uppercase tracking-tight text-neutral-950 sm:text-4xl">
+            </p>
+            <h1 className="mt-3 font-display text-3xl font-extrabold uppercase tracking-tight text-neutral-950 sm:text-4xl">
               WOOD FIRE <span className="text-[#C4703F]">FUNKY OVEN</span>
             </h1>
-            <p className="mt-1.5 text-sm text-neutral-600">
+            <p className="mt-1 text-sm text-neutral-600">
               {t.woodFireSubtitle}
             </p>
           </div>
@@ -366,7 +462,7 @@ export function SectionView({
               </div>
             </div>
           ) : (
-            <div className="relative overflow-hidden sm:mx-6 sm:mt-4 sm:rounded-3xl">
+            <div className="overflow-hidden bg-[#FAF9F6] sm:mx-6 sm:mt-4 sm:rounded-3xl">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={
@@ -375,168 +471,86 @@ export function SectionView({
                     : "/images/brand/funk-fresh-banner.png"
                 }
                 alt="FUNK Drinks"
-                className="h-36 w-full object-cover object-left sm:h-48"
+                className="h-auto w-full object-contain"
               />
             </div>
           )}
         </section>
       )}
 
-      {/* Sub-Tabs & Search Controls */}
-      <div className="mx-auto max-w-3xl space-y-3 px-4 pt-5 sm:px-6">
-        {/* Sub-Tabs */}
-        <div className="no-scrollbar flex gap-2 overflow-x-auto pb-0.5">
-          {sectionId === "funk" &&
-            (
-              [
-                ["am", t.subTabs.funkAm],
-                ["pm", t.subTabs.funkPm],
-                ["desserts", t.subTabs.funkDesserts],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setFunkTab(key)}
-                className={`shrink-0 rounded-full px-4 py-2 font-display text-xs font-bold uppercase tracking-wider transition ${
-                  funkTab === key
-                    ? "bg-[#1542D8] text-white shadow-sm"
-                    : "border border-[#1542D8]/20 bg-white text-[#1542D8] hover:bg-[#1542D8]/5"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+      {/* Minimal Editorial Underline Tabs — ONLY shown in FUNK & Drinks (zero pill clutter) */}
+      {(sectionId === "funk" || sectionId === "drinks") && (
+        <nav className="sticky top-[54px] z-30 mt-3 border-b border-neutral-200/80 bg-white/95 backdrop-blur-md">
+          <div className="no-scrollbar mx-auto flex max-w-3xl gap-6 overflow-x-auto px-4 sm:px-6">
+            {sectionId === "funk" &&
+              (
+                [
+                  ["am", t.subTabs.funkAm],
+                  ["pm", t.subTabs.funkPm],
+                  ["desserts", t.subTabs.funkDesserts],
+                ] as const
+              ).map(([key, label]) => {
+                const active = funkTab === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setFunkTab(key)}
+                    className={`relative shrink-0 py-3 font-display text-xs font-bold uppercase tracking-[0.14em] transition ${
+                      active
+                        ? "text-[#1542D8]"
+                        : "text-neutral-400 hover:text-neutral-700"
+                    }`}
+                  >
+                    {label}
+                    {active && (
+                      <span className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-full bg-[#1542D8]" />
+                    )}
+                  </button>
+                );
+              })}
 
-          {sectionId === "verde-azzul" &&
-            (
-              [
-                ["all", t.subTabs.vaAll],
-                ["food", t.subTabs.vaFood],
-                ["desserts", t.subTabs.vaDesserts],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setVaTab(key)}
-                className={`shrink-0 rounded-full px-4 py-2 font-display text-xs font-semibold uppercase tracking-wider transition ${
-                  vaTab === key
-                    ? "bg-[#3F7D58] text-white shadow-sm"
-                    : "border border-[#3F7D58]/25 bg-white text-[#3F7D58] hover:bg-[#3F7D58]/5"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-
-          {sectionId === "pizzas" &&
-            (
-              [
-                ["all", t.subTabs.pizzaAll],
-                ["pizzas", t.subTabs.pizzas],
-                ["panuozzos", t.subTabs.panuozzos],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setPizzaTab(key)}
-                className={`shrink-0 rounded-full px-4 py-2 font-display text-xs font-bold uppercase tracking-wider transition ${
-                  pizzaTab === key
-                    ? "bg-[#C4703F] text-white shadow-sm"
-                    : "border border-[#C4703F]/25 bg-white text-[#B55426] hover:bg-[#C4703F]/5"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-
-          {sectionId === "drinks" &&
-            (
-              [
-                ["wines", t.subTabs.drinksWines],
-                ["cocktails", t.subTabs.drinksCocktails],
-                ["fresh", t.subTabs.drinksFresh],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setDrinksTab(key)}
-                className={`shrink-0 rounded-full px-4 py-2 font-display text-xs font-bold uppercase tracking-wider transition ${
-                  drinksTab === key
-                    ? "bg-neutral-900 text-white shadow-sm"
-                    : "border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-        </div>
-
-        {/* Wine Category Filter Pills */}
-        {sectionId === "drinks" && drinksTab === "wines" && (
-          <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
-            {(
-              ["all", "sparkling", "white", "rose", "red", "house"] as const
-            ).map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setWineCat(cat)}
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition ${
-                  wineCat === cat
-                    ? "bg-[#2847B8] text-white"
-                    : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200/70"
-                }`}
-              >
-                {t.wineCategories[cat]}
-              </button>
-            ))}
+            {sectionId === "drinks" &&
+              (
+                [
+                  ["wines", t.subTabs.drinksWines],
+                  ["cocktails", t.subTabs.drinksCocktails],
+                  ["fresh", t.subTabs.drinksFresh],
+                ] as const
+              ).map(([key, label]) => {
+                const active = drinksTab === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setDrinksTab(key)}
+                    className={`relative shrink-0 py-3 font-display text-xs font-bold uppercase tracking-[0.14em] transition ${
+                      active
+                        ? "text-[#2847B8]"
+                        : "text-neutral-400 hover:text-neutral-700"
+                    }`}
+                  >
+                    {label}
+                    {active && (
+                      <span className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-full bg-[#2847B8]" />
+                    )}
+                  </button>
+                );
+              })}
           </div>
-        )}
-
-        {/* Search Input */}
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t.searchPlaceholder}
-            className="w-full rounded-2xl border border-neutral-200 bg-[#FAF9F6] py-2.5 pl-10 pr-9 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-[#1542D8]/50 focus:bg-white focus:outline-none"
-          />
-          {search && (
-            <button
-              type="button"
-              onClick={() => setSearch("")}
-              aria-label={t.clearFilters}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-      </div>
+        </nav>
+      )}
 
       {/* MENU CONTENT */}
-      <main className="mx-auto max-w-3xl px-4 pb-16 pt-7 sm:px-6">
+      <main className="mx-auto max-w-3xl px-4 pb-28 pt-6 sm:px-6">
         {sectionId === "drinks" && drinksTab === "wines" ? (
           <WineListView
-            wines={filteredWines}
+            wines={WINE_LIST}
             locale={locale}
-            onClear={() => {
-              setSearch("");
-              setWineCat("all");
-            }}
-          />
-        ) : activeGroups.length === 0 ? (
-          <EmptyState
-            title={t.noResultsTitle}
-            subtitle={t.noResultsSubtitle}
-            clearLabel={t.clearFilters}
-            onClear={() => setSearch("")}
+            cart={cart}
+            onAddToCart={onAddToCart}
+            onIncrement={onIncrement}
+            onDecrement={onDecrement}
           />
         ) : (
           <div className="space-y-10">
@@ -559,9 +573,8 @@ export function SectionView({
                         />
                         {!(isVerdeAzzul && group.subTab === "food") && (
                           <h2
-                            className={`font-display text-xl uppercase tracking-[0.14em] sm:text-2xl ${
-                              isVerdeAzzul ? "font-medium" : "font-extrabold"
-                            } ${titleColor}`}
+                            className={`font-display text-xl uppercase tracking-[0.14em] sm:text-2xl ${isVerdeAzzul ? "font-medium" : "font-extrabold"
+                              } ${titleColor}`}
                           >
                             {group.name[locale]}
                           </h2>
@@ -584,96 +597,233 @@ export function SectionView({
 
                   {/* Items List */}
                   <div
-                    className={`grid gap-3.5 ${
-                      group.items.every((i) => !i.description)
-                        ? "sm:grid-cols-2"
-                        : "sm:grid-cols-2"
-                    }`}
+                    className={`grid gap-3.5 ${group.items.every((i) => !i.description)
+                      ? "sm:grid-cols-2"
+                      : "sm:grid-cols-2"
+                      }`}
                   >
-                    {group.items.map((item) => (
-                      <article
-                        key={item.id}
-                        className={`flex flex-col justify-between rounded-2xl border p-4 transition hover:shadow-sm ${borderColor} ${
-                          isVerdeAzzul ? "bg-white" : subtleBg
-                        }`}
-                      >
-                        <div>
-                          <div className="flex items-baseline justify-between gap-3">
-                            <div className="flex flex-wrap items-baseline gap-2">
-                              <h3
-                                className={`font-display text-base uppercase tracking-[0.09em] ${
-                                  isVerdeAzzul
+                    {group.items.map((item) => {
+                      const effectivePrice =
+                        typeof item.price === "number"
+                          ? item.price
+                          : parseGroupPrice(group.priceNote);
+                      const hasConfigurator = Boolean(
+                        item.choiceConfig ||
+                          (item.extras && item.extras.length > 0)
+                      );
+                      const simpleCartKey = `item:${item.id}`;
+                      const simpleCartEntry = cart.find(
+                        (c) => c.key === simpleCartKey
+                      );
+                      const configuredCount = cart
+                        .filter(
+                          (c) =>
+                            c.key === simpleCartKey ||
+                            c.key.startsWith(`item:${item.id}|`)
+                        )
+                        .reduce((sum, c) => sum + c.quantity, 0);
+                      const sectionBadge =
+                        sectionId === "funk"
+                          ? "FUNK"
+                          : sectionId === "verde-azzul"
+                            ? "VerdeAzzul"
+                            : sectionId === "pizzas"
+                              ? "Pizzas"
+                              : "Bebidas";
+
+                      return (
+                        <article
+                          key={item.id}
+                          className={`flex flex-col justify-between rounded-2xl border p-4 transition hover:shadow-sm ${borderColor} ${isVerdeAzzul ? "bg-white" : subtleBg
+                            }`}
+                        >
+                          <div>
+                            <div className="flex items-baseline justify-between gap-3">
+                              <div className="flex flex-wrap items-baseline gap-2">
+                                <h3
+                                  className={`font-display text-base uppercase tracking-[0.09em] ${isVerdeAzzul
                                     ? "font-medium"
                                     : "font-bold"
-                                } ${titleColor}`}
-                              >
-                                {item.name[locale]}
-                              </h3>
-                              {item.unitNote && (
-                                <span className="text-xs font-medium text-neutral-500">
-                                  ({item.unitNote[locale]})
+                                    } ${titleColor}`}
+                                >
+                                  {item.name[locale]}
+                                </h3>
+                                {item.unitNote && (
+                                  <span className="text-xs font-medium text-neutral-500">
+                                    ({item.unitNote[locale]})
+                                  </span>
+                                )}
+                              </div>
+                              {typeof effectivePrice === "number" && (
+                                <span
+                                  className={`shrink-0 font-display text-base font-bold ${titleColor}`}
+                                >
+                                  {formatPrice(effectivePrice)}
                                 </span>
                               )}
                             </div>
-                            {typeof item.price === "number" && (
-                              <span
-                                className={`shrink-0 font-display text-base font-bold ${titleColor}`}
+
+                            {item.description && (
+                              <p
+                                className={`mt-1.5 text-sm leading-relaxed ${isVerdeAzzul
+                                  ? `${titleColor} opacity-85`
+                                  : isFunk
+                                    ? "text-[#1542D8]/85"
+                                    : "text-neutral-600"
+                                  }`}
                               >
-                                {formatPrice(item.price)}
-                              </span>
+                                {item.description[locale]}
+                              </p>
+                            )}
+
+                            {/* Options list (e.g. Tacos) */}
+                            {item.options && item.options.length > 0 && (
+                              <div className="mt-2.5 space-y-1 border-t border-neutral-200/70 pt-2">
+                                <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-400">
+                                  {t.optionsLabel}
+                                </p>
+                                <ul className="space-y-0.5 text-xs font-medium text-[#1542D8]">
+                                  {item.options.map((opt, idx) => (
+                                    <li key={idx}>· {opt[locale]}</li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+
+                            {/* Extras list (e.g. Chilaquiles add-ons) */}
+                            {item.extras && item.extras.length > 0 && (
+                              <div className="mt-3 space-y-1 rounded-xl bg-white/90 p-2.5 border border-[#0B74E8]/15">
+                                <p className="text-[10px] font-bold uppercase tracking-widest text-[#0B74E8]">
+                                  {t.extrasLabel}
+                                </p>
+                                {item.extras.map((ex, idx) => (
+                                  <div
+                                    key={idx}
+                                    className="flex items-center justify-between text-xs text-neutral-700"
+                                  >
+                                    <span>+ {ex.name[locale]}</span>
+                                    <span className="font-display font-semibold text-[#0B74E8]">
+                                      {formatPrice(ex.price)}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
                             )}
                           </div>
 
-                          {item.description && (
-                            <p
-                              className={`mt-1.5 text-sm leading-relaxed ${
-                                isVerdeAzzul
-                                  ? `${titleColor} opacity-85`
-                                  : isFunk
-                                  ? "text-[#1542D8]/85"
-                                  : "text-neutral-600"
-                              }`}
-                            >
-                              {item.description[locale]}
-                            </p>
-                          )}
-
-                          {/* Options list (e.g. Tacos) */}
-                          {item.options && item.options.length > 0 && (
-                            <div className="mt-2.5 space-y-1 border-t border-neutral-200/70 pt-2">
-                              <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-400">
-                                {t.optionsLabel}
-                              </p>
-                              <ul className="space-y-0.5 text-xs font-medium text-[#1542D8]">
-                                {item.options.map((opt, idx) => (
-                                  <li key={idx}>· {opt[locale]}</li>
-                                ))}
-                              </ul>
-                            </div>
-                          )}
-
-                          {/* Extras list (e.g. Chilaquiles add-ons) */}
-                          {item.extras && item.extras.length > 0 && (
-                            <div className="mt-3 space-y-1 rounded-xl bg-white/90 p-2.5 border border-[#0B74E8]/15">
-                              <p className="text-[10px] font-bold uppercase tracking-widest text-[#0B74E8]">
-                                {t.extrasLabel}
-                              </p>
-                              {item.extras.map((ex, idx) => (
-                                <div
-                                  key={idx}
-                                  className="flex items-center justify-between text-xs text-neutral-700"
+                          {/* Quick Order Action */}
+                          {typeof effectivePrice === "number" && (
+                            <div className="mt-3.5 flex items-center justify-end gap-1.5 pt-1">
+                              {hasConfigurator ? (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setCustomizingTarget({
+                                      item,
+                                      basePrice: effectivePrice,
+                                      accent: group.accent,
+                                      sectionBadge,
+                                    })
+                                  }
+                                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-display text-[11px] font-semibold uppercase tracking-[0.08em] transition active:scale-95 ${
+                                    configuredCount > 0
+                                      ? ACCENT_SOLID_BG[group.accent]
+                                      : `bg-white/90 hover:bg-white ${borderColor} ${titleColor}`
+                                  }`}
                                 >
-                                  <span>+ {ex.name[locale]}</span>
-                                  <span className="font-display font-semibold text-[#0B74E8]">
-                                    {formatPrice(ex.price)}
+                                  <Plus className="h-3 w-3" />
+                                  <span>
+                                    {t.order.choose}
+                                    {configuredCount > 0
+                                      ? ` (${configuredCount})`
+                                      : ""}
                                   </span>
-                                </div>
-                              ))}
+                                </button>
+                              ) : simpleCartEntry ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setCustomizingTarget({
+                                        item,
+                                        basePrice: effectivePrice,
+                                        accent: group.accent,
+                                        sectionBadge,
+                                      })
+                                    }
+                                    title={t.order.addItemNote}
+                                    className="flex h-7 w-7 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-500 transition hover:border-neutral-300 hover:text-neutral-900"
+                                  >
+                                    <PencilLine className="h-3.5 w-3.5" />
+                                  </button>
+                                  <div
+                                    className={`inline-flex items-center gap-1.5 rounded-full px-1.5 py-1 shadow-xs ${ACCENT_SOLID_BG[group.accent]}`}
+                                  >
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        onDecrement(simpleCartKey)
+                                      }
+                                      aria-label="-"
+                                      className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 transition hover:bg-white/25"
+                                    >
+                                      <Minus className="h-3 w-3" />
+                                    </button>
+                                    <span className="min-w-[1.25rem] text-center font-display text-xs font-bold">
+                                      {simpleCartEntry.quantity}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        onIncrement(simpleCartKey)
+                                      }
+                                      aria-label="+"
+                                      className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20 transition hover:bg-white/30"
+                                    >
+                                      <Plus className="h-3 w-3" />
+                                    </button>
+                                  </div>
+                                </>
+                              ) : (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setCustomizingTarget({
+                                        item,
+                                        basePrice: effectivePrice,
+                                        accent: group.accent,
+                                        sectionBadge,
+                                      })
+                                    }
+                                    title={t.order.addItemNote}
+                                    className="flex h-7 w-7 items-center justify-center rounded-full border border-neutral-200/80 bg-white/80 text-neutral-400 transition hover:border-neutral-300 hover:bg-white hover:text-neutral-700"
+                                  >
+                                    <PencilLine className="h-3 w-3" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      onAddToCart({
+                                        key: simpleCartKey,
+                                        nameEs: item.name.es,
+                                        displayName: item.name,
+                                        price: effectivePrice,
+                                        sectionLabel: sectionBadge,
+                                      })
+                                    }
+                                    className={`inline-flex items-center gap-1 rounded-full border bg-white/90 px-3 py-1 font-display text-[11px] font-semibold uppercase tracking-[0.08em] transition hover:bg-white active:scale-95 ${borderColor} ${titleColor}`}
+                                  >
+                                    <Plus className="h-3 w-3" />
+                                    <span>{t.order.add}</span>
+                                  </button>
+                                </>
+                              )}
                             </div>
                           )}
-                        </div>
-                      </article>
-                    ))}
+                        </article>
+                      );
+                    })}
                   </div>
                 </section>
               );
@@ -702,6 +852,19 @@ export function SectionView({
           <p className="mt-1">{t.allergensNote}</p>
         </footer>
       </main>
+
+      {/* Item Customizer Sheet (Choices, Tacos Mix & Match, Extras, Per-Item Note) */}
+      {customizingTarget && (
+        <ItemCustomizerModal
+          item={customizingTarget.item}
+          basePrice={customizingTarget.basePrice}
+          accent={customizingTarget.accent}
+          sectionBadge={customizingTarget.sectionBadge}
+          locale={locale}
+          onClose={() => setCustomizingTarget(null)}
+          onConfirm={(entry, qty) => onAddToCart(entry, qty)}
+        />
+      )}
     </div>
   );
 }
@@ -709,24 +872,28 @@ export function SectionView({
 function WineListView({
   wines,
   locale,
-  onClear,
+  cart,
+  onAddToCart,
+  onIncrement,
+  onDecrement,
 }: {
   wines: WineItem[];
   locale: Locale;
-  onClear: () => void;
+  cart: CartItem[];
+  onAddToCart: (item: Omit<CartItem, "quantity">, qty?: number) => void;
+  onIncrement: (key: string) => void;
+  onDecrement: (key: string) => void;
 }) {
   const t = UI_STRINGS[locale];
 
-  if (wines.length === 0) {
-    return (
-      <EmptyState
-        title={t.noResultsTitle}
-        subtitle={t.noResultsSubtitle}
-        clearLabel={t.clearFilters}
-        onClear={onClear}
-      />
-    );
-  }
+  const makeWineDisplayName = (wineName: string, unit: "glass" | "bottle") => ({
+    es: `${wineName} (${unit === "glass" ? "Copa" : "Botella"})`,
+    en: `${wineName} (${unit === "glass" ? "Glass" : "Bottle"})`,
+    fr: `${wineName} (${unit === "glass" ? "Verre" : "Bouteille"})`,
+    de: `${wineName} (${unit === "glass" ? "Glas" : "Flasche"})`,
+    pt: `${wineName} (${unit === "glass" ? "Taça" : "Garrafa"})`,
+    it: `${wineName} (${unit === "glass" ? "Calice" : "Bottiglia"})`,
+  });
 
   const bottled = wines.filter((w) => w.category !== "house");
   const house = wines.filter((w) => w.category === "house");
@@ -786,25 +953,119 @@ function WineListView({
                   )}
                 </div>
 
-                <div className="mt-5 flex items-center gap-6 border-t border-neutral-100 pt-3.5">
-                  <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-                      {t.glassLabel}
-                    </p>
-                    <p className="font-display text-base font-bold text-neutral-950">
-                      {formatPrice(wine.glassPrice)}
-                    </p>
-                  </div>
-                  {wine.bottlePrice && (
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 pt-3.5">
+                  <div className="flex items-center gap-6">
                     <div>
                       <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
-                        {t.bottleLabel}
+                        {t.glassLabel}
                       </p>
                       <p className="font-display text-base font-bold text-neutral-950">
-                        {formatPrice(wine.bottlePrice)}
+                        {formatPrice(wine.glassPrice)}
                       </p>
                     </div>
-                  )}
+                    {wine.bottlePrice && (
+                      <div>
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">
+                          {t.bottleLabel}
+                        </p>
+                        <p className="font-display text-base font-bold text-neutral-950">
+                          {formatPrice(wine.bottlePrice)}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(() => {
+                      const glassKey = `wine:${wine.id}:glass`;
+                      const glassEntry = cart.find((c) => c.key === glassKey);
+                      return glassEntry ? (
+                        <div className="inline-flex items-center gap-1 rounded-full bg-[#2847B8] px-1.5 py-1 text-white">
+                          <button
+                            type="button"
+                            onClick={() => onDecrement(glassKey)}
+                            className="flex h-5 w-5 items-center justify-center rounded-full bg-white/15"
+                          >
+                            <Minus className="h-3 w-3" />
+                          </button>
+                          <span className="px-1 font-display text-[11px] font-bold">
+                            {glassEntry.quantity} {t.glassLabel}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onIncrement(glassKey)}
+                            className="flex h-5 w-5 items-center justify-center rounded-full bg-white/25"
+                          >
+                            <Plus className="h-3 w-3" />
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onAddToCart({
+                              key: glassKey,
+                              nameEs: `${wine.name} (Copa)`,
+                              displayName: makeWineDisplayName(wine.name, "glass"),
+                              price: wine.glassPrice,
+                              sectionLabel: "Vinos",
+                            })
+                          }
+                          className="rounded-full border border-[#2847B8]/25 bg-white px-2.5 py-1 font-display text-[11px] font-semibold text-[#2847B8] transition hover:bg-[#2847B8] hover:text-white"
+                        >
+                          {t.order.addGlass}
+                        </button>
+                      );
+                    })()}
+
+                    {wine.bottlePrice &&
+                      (() => {
+                        const bottleKey = `wine:${wine.id}:bottle`;
+                        const bottleEntry = cart.find(
+                          (c) => c.key === bottleKey
+                        );
+                        return bottleEntry ? (
+                          <div className="inline-flex items-center gap-1 rounded-full bg-[#2847B8] px-1.5 py-1 text-white">
+                            <button
+                              type="button"
+                              onClick={() => onDecrement(bottleKey)}
+                              className="flex h-5 w-5 items-center justify-center rounded-full bg-white/15"
+                            >
+                              <Minus className="h-3 w-3" />
+                            </button>
+                            <span className="px-1 font-display text-[11px] font-bold">
+                              {bottleEntry.quantity} {t.bottleLabel}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => onIncrement(bottleKey)}
+                              className="flex h-5 w-5 items-center justify-center rounded-full bg-white/25"
+                            >
+                              <Plus className="h-3 w-3" />
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onAddToCart({
+                                key: bottleKey,
+                                nameEs: `${wine.name} (Botella)`,
+                                displayName: makeWineDisplayName(
+                                  wine.name,
+                                  "bottle"
+                                ),
+                                price: wine.bottlePrice!,
+                                sectionLabel: "Vinos",
+                              })
+                            }
+                            className="rounded-full border border-[#2847B8]/25 bg-white px-2.5 py-1 font-display text-[11px] font-semibold text-[#2847B8] transition hover:bg-[#2847B8] hover:text-white"
+                          >
+                            {t.order.addBottle}
+                          </button>
+                        );
+                      })()}
+                  </div>
                 </div>
               </div>
             </article>
@@ -823,24 +1084,70 @@ function WineListView({
           </p>
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            {house.map((wine) => (
-              <div
-                key={wine.id}
-                className="rounded-2xl border border-neutral-200/80 bg-white p-4"
-              >
-                <div className="flex items-baseline justify-between gap-2">
-                  <h4 className="font-display text-base font-extrabold italic tracking-[0.12em] text-neutral-950">
-                    {wine.name}
-                  </h4>
-                  <span className="font-display text-base font-bold text-neutral-950">
-                    {formatPrice(wine.glassPrice)}
-                  </span>
+            {house.map((wine) => {
+              const glassKey = `wine:${wine.id}:glass`;
+              const glassEntry = cart.find((c) => c.key === glassKey);
+              return (
+                <div
+                  key={wine.id}
+                  className="flex flex-col justify-between rounded-2xl border border-neutral-200/80 bg-white p-4"
+                >
+                  <div>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h4 className="font-display text-base font-extrabold italic tracking-[0.12em] text-neutral-950">
+                        {wine.name}
+                      </h4>
+                      <span className="font-display text-base font-bold text-neutral-950">
+                        {formatPrice(wine.glassPrice)}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+                      {wine.description[locale]}
+                    </p>
+                  </div>
+                  <div className="mt-3 flex justify-end">
+                    {glassEntry ? (
+                      <div className="inline-flex items-center gap-1.5 rounded-full bg-[#2847B8] px-1.5 py-1 text-white">
+                        <button
+                          type="button"
+                          onClick={() => onDecrement(glassKey)}
+                          className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15"
+                        >
+                          <Minus className="h-3 w-3" />
+                        </button>
+                        <span className="min-w-[1.25rem] text-center font-display text-xs font-bold">
+                          {glassEntry.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onIncrement(glassKey)}
+                          className="flex h-6 w-6 items-center justify-center rounded-full bg-white/25"
+                        >
+                          <Plus className="h-3 w-3" />
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onAddToCart({
+                            key: glassKey,
+                            nameEs: `${wine.name} (Copa)`,
+                            displayName: makeWineDisplayName(wine.name, "glass"),
+                            price: wine.glassPrice,
+                            sectionLabel: "Vinos",
+                          })
+                        }
+                        className="inline-flex items-center gap-1 rounded-full border border-[#2847B8]/25 bg-white px-3 py-1 font-display text-[11px] font-semibold uppercase tracking-[0.08em] text-[#2847B8] transition hover:bg-[#2847B8] hover:text-white"
+                      >
+                        <Plus className="h-3 w-3" />
+                        <span>{t.order.add}</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <p className="mt-2 text-sm leading-relaxed text-neutral-600">
-                  {wine.description[locale]}
-                </p>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           <div className="mt-6 flex items-center justify-between border-t border-neutral-200/70 pt-4">
@@ -856,32 +1163,6 @@ function WineListView({
           </div>
         </section>
       )}
-    </div>
-  );
-}
-
-function EmptyState({
-  title,
-  subtitle,
-  clearLabel,
-  onClear,
-}: {
-  title: string;
-  subtitle: string;
-  clearLabel: string;
-  onClear: () => void;
-}) {
-  return (
-    <div className="rounded-3xl border border-neutral-200 bg-[#FAF9F6] px-6 py-12 text-center">
-      <p className="font-display text-lg font-bold text-neutral-900">{title}</p>
-      <p className="mt-1 text-sm text-neutral-500">{subtitle}</p>
-      <button
-        type="button"
-        onClick={onClear}
-        className="mt-4 rounded-full bg-neutral-900 px-5 py-2 text-xs font-semibold text-white transition hover:bg-neutral-700"
-      >
-        {clearLabel}
-      </button>
     </div>
   );
 }

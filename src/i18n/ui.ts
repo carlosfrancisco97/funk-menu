@@ -58,6 +58,55 @@ export interface UIStrings {
     drinksCocktails: string;
     drinksFresh: string;
   };
+  order: {
+    add: string;
+    choose: string;
+    addGlass: string;
+    addBottle: string;
+    itemNoteLabel: string;
+    itemNotePlaceholder: string;
+    addItemNote: string;
+    oneOfEach: string;
+    selectedPieces: (current: number, total: number) => string;
+    requiredBadge: string;
+    optionalBadge: string;
+    confirmAdd: string;
+    barCta: string;
+    emptyBarCta: string;
+    drawerTitle: string;
+    drawerSubtitle: string;
+    emptyCartTitle: string;
+    emptyCartSubtitle: string;
+    directWhatsappCta: string;
+    whereAreYou: string;
+    roomLabel: string;
+    roomPlaceholder: string;
+    otherSpotPlaceholder: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    paymentLabel: string;
+    paymentHint: string;
+    paymentCard: string;
+    paymentCash: string;
+    notesLabel: string;
+    notesPlaceholder: string;
+    totalLabel: string;
+    sendWhatsapp: string;
+    clearCart: string;
+    selectSpotHint: string;
+    addDrinkTitle: string;
+    addDrinkSubtitle: string;
+    addDrinkCta: string;
+    itemsCount: (count: number) => string;
+    spots: {
+      pier: string;
+      pool: string;
+      lagoon: string;
+      room: string;
+      daypass: string;
+      other: string;
+    };
+  };
 }
 
 export const UI_STRINGS: Record<Locale, UIStrings> = {
@@ -120,6 +169,56 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       drinksCocktails: "Coctelería",
       drinksFresh: "Café, Jugos & Cerveza",
     },
+    order: {
+      add: "Agregar",
+      choose: "Elegir",
+      addGlass: "+ Copa",
+      addBottle: "+ Botella",
+      itemNoteLabel: "Indicaciones para este platillo (opcional)",
+      itemNotePlaceholder: "Ej. sin mayonesa, sin cebolla, término medio...",
+      addItemNote: "Agregar comentario",
+      oneOfEach: "1 de cada uno",
+      selectedPieces: (c, tot) => `${c} de ${tot} elegidos`,
+      requiredBadge: "Obligatorio",
+      optionalBadge: "Opcional",
+      confirmAdd: "Agregar al pedido",
+      barCta: "Ordenar a recepción",
+      emptyBarCta: "Pedir a recepción",
+      drawerTitle: "Tu pedido a recepción",
+      drawerSubtitle: "Te lo llevamos a donde te encuentres en el hotel.",
+      emptyCartTitle: "Tu pedido está vacío",
+      emptyCartSubtitle:
+        "Agrega platillos o bebidas del menú para enviar tu pedido a recepción.",
+      directWhatsappCta: "Enviar pedido por WhatsApp",
+      whereAreYou: "¿Dónde te encuentras?",
+      roomLabel: "Habitación *",
+      roomPlaceholder: "Ej. Halcón, Jaguar...",
+      otherSpotPlaceholder: "Indica dónde estás (ej. Jardín, Palapa)",
+      nameLabel: "Tu nombre *",
+      namePlaceholder: "Ej. Carlos",
+      paymentLabel: "Método de pago *",
+      paymentHint: "Pagas al recibir tu pedido — así llevamos terminal o cambio.",
+      paymentCard: "Tarjeta",
+      paymentCash: "Efectivo",
+      notesLabel: "Notas o alergias (opcional)",
+      notesPlaceholder: "Sin cebolla, término medio, extra salsa...",
+      totalLabel: "Total estimado",
+      sendWhatsapp: "Enviar pedido por WhatsApp",
+      clearCart: "Vaciar pedido",
+      selectSpotHint: "Completa ubicación, nombre, habitación y pago para enviar",
+      addDrinkTitle: "¿Deseas agregar una bebida?",
+      addDrinkSubtitle: "Cócteles, jugos, cervezas o una copa de vino para acompañar.",
+      addDrinkCta: "Ver bebidas",
+      itemsCount: (n) => (n === 1 ? "1 producto" : `${n} productos`),
+      spots: {
+        pier: "Muelle",
+        pool: "Alberca / Pool",
+        lagoon: "Camastros / Laguna",
+        room: "Habitación",
+        daypass: "Day Pass",
+        other: "Otro lugar",
+      },
+    },
   },
   en: {
     heroKicker: "Hotel BoaBoa · Bacalar, Quintana Roo",
@@ -179,6 +278,56 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       drinksWines: "Wine List",
       drinksCocktails: "Cocktails",
       drinksFresh: "Coffee, Smoothies & Beer",
+    },
+    order: {
+      add: "Add",
+      choose: "Choose",
+      addGlass: "+ Glass",
+      addBottle: "+ Bottle",
+      itemNoteLabel: "Special instructions for this item (optional)",
+      itemNotePlaceholder: "e.g. no mayo, no onions, medium rare...",
+      addItemNote: "Add note",
+      oneOfEach: "1 of each",
+      selectedPieces: (c, tot) => `${c} of ${tot} selected`,
+      requiredBadge: "Required",
+      optionalBadge: "Optional",
+      confirmAdd: "Add to order",
+      barCta: "Order to reception",
+      emptyBarCta: "Order to reception",
+      drawerTitle: "Your order to reception",
+      drawerSubtitle: "We'll deliver it wherever you are in the hotel.",
+      emptyCartTitle: "Your order is empty",
+      emptyCartSubtitle:
+        "Add dishes or drinks from the menu to send your order to reception.",
+      directWhatsappCta: "Send order via WhatsApp",
+      whereAreYou: "Where are you?",
+      roomLabel: "Room *",
+      roomPlaceholder: "e.g. Halcón, Jaguar...",
+      otherSpotPlaceholder: "Tell us where you are (e.g. Garden, Palapa)",
+      nameLabel: "Your name *",
+      namePlaceholder: "e.g. Alex",
+      paymentLabel: "Payment method *",
+      paymentHint: "You pay upon delivery — so we can bring the card terminal or change.",
+      paymentCard: "Card",
+      paymentCash: "Cash",
+      notesLabel: "Notes or allergies (optional)",
+      notesPlaceholder: "No onions, medium rare, extra sauce...",
+      totalLabel: "Estimated total",
+      sendWhatsapp: "Send order via WhatsApp",
+      clearCart: "Clear order",
+      selectSpotHint: "Please fill in location, name, room & payment to send",
+      addDrinkTitle: "Would you like to add a drink?",
+      addDrinkSubtitle: "Cocktails, smoothies, beer or a glass of wine to pair.",
+      addDrinkCta: "Browse drinks",
+      itemsCount: (n) => (n === 1 ? "1 item" : `${n} items`),
+      spots: {
+        pier: "Pier / Dock",
+        pool: "Pool",
+        lagoon: "Lagoon Loungers",
+        room: "Room",
+        daypass: "Day Pass",
+        other: "Other spot",
+      },
     },
   },
   fr: {
@@ -240,6 +389,56 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       drinksCocktails: "Cocktails",
       drinksFresh: "Café, Jus & Bières",
     },
+    order: {
+      add: "Ajouter",
+      choose: "Choisir",
+      addGlass: "+ Verre",
+      addBottle: "+ Bouteille",
+      itemNoteLabel: "Instructions pour cet article (optionnel)",
+      itemNotePlaceholder: "Ex. sans mayonnaise, sans oignon, à point...",
+      addItemNote: "Ajouter une note",
+      oneOfEach: "1 de chaque",
+      selectedPieces: (c, tot) => `${c} sur ${tot} choisis`,
+      requiredBadge: "Requis",
+      optionalBadge: "Optionnel",
+      confirmAdd: "Ajouter à la commande",
+      barCta: "Commander à la réception",
+      emptyBarCta: "Commander à la réception",
+      drawerTitle: "Votre commande à la réception",
+      drawerSubtitle: "Nous vous l'apportons où que vous soyez dans l'hôtel.",
+      emptyCartTitle: "Votre commande est vide",
+      emptyCartSubtitle:
+        "Ajoutez des plats ou boissons du menu pour envoyer votre commande.",
+      directWhatsappCta: "Envoyer via WhatsApp",
+      whereAreYou: "Où êtes-vous ?",
+      roomLabel: "Chambre *",
+      roomPlaceholder: "Ex. Halcón, Jaguar...",
+      otherSpotPlaceholder: "Précisez votre emplacement (ex. Jardin)",
+      nameLabel: "Votre nom *",
+      namePlaceholder: "Ex. Camille",
+      paymentLabel: "Mode de paiement *",
+      paymentHint: "Vous payez à la livraison — pour apporter le terminal ou la monnaie.",
+      paymentCard: "Carte",
+      paymentCash: "Espèces",
+      notesLabel: "Notes ou allergies (optionnel)",
+      notesPlaceholder: "Sans oignon, cuisson à point...",
+      totalLabel: "Total estimé",
+      sendWhatsapp: "Envoyer via WhatsApp",
+      clearCart: "Vider",
+      selectSpotHint: "Indiquez emplacement, nom, chambre et paiement",
+      addDrinkTitle: "Souhaitez-vous ajouter une boisson ?",
+      addDrinkSubtitle: "Cocktails, jus frais, bières ou un verre de vin.",
+      addDrinkCta: "Voir les boissons",
+      itemsCount: (n) => (n === 1 ? "1 article" : `${n} articles`),
+      spots: {
+        pier: "Ponton / Quai",
+        pool: "Piscine",
+        lagoon: "Transats / Lagune",
+        room: "Chambre",
+        daypass: "Day Pass",
+        other: "Autre endroit",
+      },
+    },
   },
   de: {
     heroKicker: "Hotel BoaBoa · Bacalar, Quintana Roo",
@@ -299,6 +498,56 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       drinksWines: "Weine",
       drinksCocktails: "Cocktails",
       drinksFresh: "Kaffee, Säfte & Bier",
+    },
+    order: {
+      add: "Hinzufügen",
+      choose: "Wählen",
+      addGlass: "+ Glas",
+      addBottle: "+ Flasche",
+      itemNoteLabel: "Anmerkungen zu diesem Gericht (optional)",
+      itemNotePlaceholder: "z. B. ohne Mayonnaise, ohne Zwiebeln, medium...",
+      addItemNote: "Anmerkung hinzufügen",
+      oneOfEach: "Je 1 Stück",
+      selectedPieces: (c, tot) => `${c} von ${tot} gewählt`,
+      requiredBadge: "Pflichtfeld",
+      optionalBadge: "Optional",
+      confirmAdd: "Zur Bestellung hinzufügen",
+      barCta: "An Rezeption bestellen",
+      emptyBarCta: "An Rezeption bestellen",
+      drawerTitle: "Deine Bestellung an die Rezeption",
+      drawerSubtitle: "Wir bringen es dir überall hin im Hotel.",
+      emptyCartTitle: "Deine Bestellung ist leer",
+      emptyCartSubtitle:
+        "Füge Gerichte oder Getränke hinzu, um deine Bestellung zu senden.",
+      directWhatsappCta: "Per WhatsApp bestellen",
+      whereAreYou: "Wo befindest du dich?",
+      roomLabel: "Zimmer *",
+      roomPlaceholder: "z. B. Halcón, Jaguar...",
+      otherSpotPlaceholder: "Wo genau bist du? (z. B. Garten)",
+      nameLabel: "Dein Name *",
+      namePlaceholder: "z. B. Lukas",
+      paymentLabel: "Zahlungsart *",
+      paymentHint: "Bezahlung bei Lieferung — damit wir Kartengerät oder Wechselgeld mitbringen.",
+      paymentCard: "Karte",
+      paymentCash: "Bar",
+      notesLabel: "Hinweise oder Allergien (optional)",
+      notesPlaceholder: "Ohne Zwiebeln, extra Soße...",
+      totalLabel: "Geschätzte Summe",
+      sendWhatsapp: "Per WhatsApp bestellen",
+      clearCart: "Leeren",
+      selectSpotHint: "Bitte Standort, Name, Zimmer & Zahlungsart angeben",
+      addDrinkTitle: "Möchtest du noch ein Getränk?",
+      addDrinkSubtitle: "Cocktails, frische Säfte, Bier oder ein Glas Wein.",
+      addDrinkCta: "Getränke ansehen",
+      itemsCount: (n) => (n === 1 ? "1 Artikel" : `${n} Artikel`),
+      spots: {
+        pier: "Steg / Pier",
+        pool: "Pool",
+        lagoon: "Lagunen-Liegen",
+        room: "Zimmer",
+        daypass: "Day Pass",
+        other: "Anderer Ort",
+      },
     },
   },
   pt: {
@@ -360,6 +609,56 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       drinksCocktails: "Coquetelaria",
       drinksFresh: "Café, Sucos & Cervejas",
     },
+    order: {
+      add: "Adicionar",
+      choose: "Escolher",
+      addGlass: "+ Taça",
+      addBottle: "+ Garrafa",
+      itemNoteLabel: "Observações para este item (opcional)",
+      itemNotePlaceholder: "Ex. sem maionese, sem cebola, ao ponto...",
+      addItemNote: "Adicionar observação",
+      oneOfEach: "1 de cada",
+      selectedPieces: (c, tot) => `${c} de ${tot} escolhidos`,
+      requiredBadge: "Obrigatório",
+      optionalBadge: "Opcional",
+      confirmAdd: "Adicionar ao pedido",
+      barCta: "Pedir à recepção",
+      emptyBarCta: "Pedir à recepção",
+      drawerTitle: "Seu pedido para a recepção",
+      drawerSubtitle: "Levamos até onde você estiver no hotel.",
+      emptyCartTitle: "Seu pedido está vazio",
+      emptyCartSubtitle:
+        "Adicione pratos ou bebidas do cardápio para enviar seu pedido.",
+      directWhatsappCta: "Enviar pedido pelo WhatsApp",
+      whereAreYou: "Onde você está?",
+      roomLabel: "Quarto *",
+      roomPlaceholder: "Ex. Halcón, Jaguar...",
+      otherSpotPlaceholder: "Informe onde você está (ex. Jardim)",
+      nameLabel: "Seu nome *",
+      namePlaceholder: "Ex. Marina",
+      paymentLabel: "Forma de pagamento *",
+      paymentHint: "Você paga na entrega — assim levamos a maquininha ou troco.",
+      paymentCard: "Cartão",
+      paymentCash: "Dinheiro",
+      notesLabel: "Observações ou alergias (opcional)",
+      notesPlaceholder: "Sem cebola, ponto médio...",
+      totalLabel: "Total estimado",
+      sendWhatsapp: "Enviar pedido pelo WhatsApp",
+      clearCart: "Limpar",
+      selectSpotHint: "Preencha localização, nome, quarto e pagamento",
+      addDrinkTitle: "Deseja adicionar uma bebida?",
+      addDrinkSubtitle: "Drinks, sucos, cervejas ou uma taça de vinho.",
+      addDrinkCta: "Ver bebidas",
+      itemsCount: (n) => (n === 1 ? "1 item" : `${n} itens`),
+      spots: {
+        pier: "Píer / Deck",
+        pool: "Piscina / Pool",
+        lagoon: "Espreguiçadeiras",
+        room: "Quarto",
+        daypass: "Day Pass",
+        other: "Outro local",
+      },
+    },
   },
   it: {
     heroKicker: "Hotel BoaBoa · Bacalar, Quintana Roo",
@@ -419,6 +718,56 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       drinksWines: "Vini",
       drinksCocktails: "Cocktail",
       drinksFresh: "Caffè, Succhi & Birre",
+    },
+    order: {
+      add: "Aggiungi",
+      choose: "Scegli",
+      addGlass: "+ Calice",
+      addBottle: "+ Bottiglia",
+      itemNoteLabel: "Note per questo piatto (opzionale)",
+      itemNotePlaceholder: "Es. senza maionese, senza cipolla, cottura media...",
+      addItemNote: "Aggiungi nota",
+      oneOfEach: "1 per tipo",
+      selectedPieces: (c, tot) => `${c} di ${tot} scelti`,
+      requiredBadge: "Obbligatorio",
+      optionalBadge: "Opzionale",
+      confirmAdd: "Aggiungi all'ordine",
+      barCta: "Ordina alla reception",
+      emptyBarCta: "Ordina alla reception",
+      drawerTitle: "Il tuo ordine alla reception",
+      drawerSubtitle: "Te lo portiamo ovunque ti trovi in hotel.",
+      emptyCartTitle: "Il tuo ordine è vuoto",
+      emptyCartSubtitle:
+        "Aggiungi piatti o bevande dal menu per inviare il tuo ordine.",
+      directWhatsappCta: "Invia ordine su WhatsApp",
+      whereAreYou: "Dove ti trovi?",
+      roomLabel: "Camera *",
+      roomPlaceholder: "Es. Halcón, Jaguar...",
+      otherSpotPlaceholder: "Indica dove sei (es. Giardino)",
+      nameLabel: "Il tuo nome *",
+      namePlaceholder: "Es. Marco",
+      paymentLabel: "Metodo di pagamento *",
+      paymentHint: "Paghi alla consegna — così portiamo il POS o il resto.",
+      paymentCard: "Carta",
+      paymentCash: "Contanti",
+      notesLabel: "Note o allergie (opzionale)",
+      notesPlaceholder: "Senza cipolla, cottura media...",
+      totalLabel: "Totale stimato",
+      sendWhatsapp: "Invia ordine su WhatsApp",
+      clearCart: "Svuota",
+      selectSpotHint: "Inserisci posizione, nome, camera e pagamento",
+      addDrinkTitle: "Vuoi aggiungere una bevanda?",
+      addDrinkSubtitle: "Cocktail, succhi freschi, birra o un calice di vino.",
+      addDrinkCta: "Vedi bevande",
+      itemsCount: (n) => (n === 1 ? "1 articolo" : `${n} articoli`),
+      spots: {
+        pier: "Molo / Pontile",
+        pool: "Piscina",
+        lagoon: "Lettini Laguna",
+        room: "Camera",
+        daypass: "Day Pass",
+        other: "Altro posto",
+      },
     },
   },
 };

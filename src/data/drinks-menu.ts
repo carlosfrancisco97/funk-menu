@@ -544,6 +544,41 @@ export const DRINKS_MENU_GROUPS: MenuGroup[] = [
           pt: "Rum ou vodka, curaçau blue, limão e toque de água com gás. Servido com cereja.",
           it: "Rum o vodka, blue curaçao, limone e un tocco di acqua frizzante. Servito con ciliegia.",
         },
+        choiceConfig: {
+          mode: "single",
+          label: {
+            es: "Elige destilado",
+            en: "Choose spirit",
+            fr: "Choisissez le spiritueux",
+            de: "Spirituose wählen",
+            pt: "Escolha o destilado",
+            it: "Scegli il distillato",
+          },
+          options: [
+            {
+              id: "ron",
+              label: {
+                es: "Con Ron",
+                en: "With Rum",
+                fr: "Avec Rhum",
+                de: "Mit Rum",
+                pt: "Com Rum",
+                it: "Con Rum",
+              },
+            },
+            {
+              id: "vodka",
+              label: {
+                es: "Con Vodka",
+                en: "With Vodka",
+                fr: "Avec Vodka",
+                de: "Mit Wodka",
+                pt: "Com Vodka",
+                it: "Con Vodka",
+              },
+            },
+          ],
+        },
         price: 180,
       },
       {
@@ -869,6 +904,41 @@ export const DRINKS_MENU_GROUPS: MenuGroup[] = [
           pt: "XX Lager · Bohemia Clara",
           it: "XX Lager · Bohemia Clara",
         },
+        choiceConfig: {
+          mode: "single",
+          label: {
+            es: "Elige tu cerveza clara",
+            en: "Choose your light beer",
+            fr: "Choisissez votre bière blonde",
+            de: "Wähle dein helles Bier",
+            pt: "Escolha sua cerveja clara",
+            it: "Scegli la tua birra chiara",
+          },
+          options: [
+            {
+              id: "xx-lager",
+              label: {
+                es: "XX Lager",
+                en: "XX Lager",
+                fr: "XX Lager",
+                de: "XX Lager",
+                pt: "XX Lager",
+                it: "XX Lager",
+              },
+            },
+            {
+              id: "bohemia-clara",
+              label: {
+                es: "Bohemia Clara",
+                en: "Bohemia Clara",
+                fr: "Bohemia Clara",
+                de: "Bohemia Clara",
+                pt: "Bohemia Clara",
+                it: "Bohemia Clara",
+              },
+            },
+          ],
+        },
         price: 70,
       },
       {
@@ -881,6 +951,41 @@ export const DRINKS_MENU_GROUPS: MenuGroup[] = [
           de: "XX Ámbar · Bohemia Oscura",
           pt: "XX Ámbar · Bohemia Oscura",
           it: "XX Ámbar · Bohemia Oscura",
+        },
+        choiceConfig: {
+          mode: "single",
+          label: {
+            es: "Elige tu cerveza oscura",
+            en: "Choose your dark beer",
+            fr: "Choisissez votre bière ambrée/brune",
+            de: "Wähle dein dunkles Bier",
+            pt: "Escolha sua cerveja escura",
+            it: "Scegli la tua birra scura",
+          },
+          options: [
+            {
+              id: "xx-ambar",
+              label: {
+                es: "XX Ámbar",
+                en: "XX Ámbar",
+                fr: "XX Ámbar",
+                de: "XX Ámbar",
+                pt: "XX Ámbar",
+                it: "XX Ámbar",
+              },
+            },
+            {
+              id: "bohemia-oscura",
+              label: {
+                es: "Bohemia Oscura",
+                en: "Bohemia Oscura",
+                fr: "Bohemia Oscura",
+                de: "Bohemia Oscura",
+                pt: "Bohemia Oscura",
+                it: "Bohemia Oscura",
+              },
+            },
+          ],
         },
         price: 70,
       },

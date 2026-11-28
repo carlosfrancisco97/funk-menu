@@ -187,8 +187,44 @@ export const FUNK_MENU_GROUPS: MenuGroup[] = [
         },
         price: 180,
         tags: ["signature", "vegetarian"],
+        choiceConfig: {
+          mode: "single",
+          label: {
+            es: "Elige tu salsa",
+            en: "Choose your salsa",
+            fr: "Choisissez votre salsa",
+            de: "Wähle deine Salsa",
+            pt: "Escolha seu molho",
+            it: "Scegli la tua salsa",
+          },
+          options: [
+            {
+              id: "salsa-verde",
+              label: {
+                es: "Salsa verde",
+                en: "Green salsa",
+                fr: "Salsa verte",
+                de: "Grüne Salsa",
+                pt: "Molho verde",
+                it: "Salsa verde",
+              },
+            },
+            {
+              id: "salsa-roja",
+              label: {
+                es: "Salsa roja",
+                en: "Red salsa",
+                fr: "Salsa rouge",
+                de: "Rote Salsa",
+                pt: "Molho vermelho",
+                it: "Salsa rossa",
+              },
+            },
+          ],
+        },
         extras: [
           {
+            id: "extra-huevo",
             name: {
               es: "Huevo",
               en: "Egg",
@@ -200,17 +236,31 @@ export const FUNK_MENU_GROUPS: MenuGroup[] = [
             price: 40,
           },
           {
+            id: "extra-pollo",
             name: {
-              es: "Pollo o chicharrón",
-              en: "Chicken or pork cracklings",
-              fr: "Poulet ou chicharrón de porc",
-              de: "Hähnchen oder Schweinekruste",
-              pt: "Frango ou torresmo",
-              it: "Pollo o ciccioli di maiale",
+              es: "Pollo",
+              en: "Chicken",
+              fr: "Poulet",
+              de: "Hähnchen",
+              pt: "Frango",
+              it: "Pollo",
             },
             price: 60,
           },
           {
+            id: "extra-chicharron",
+            name: {
+              es: "Chicharrón",
+              en: "Pork cracklings",
+              fr: "Chicharrón de porc",
+              de: "Schweinekruste",
+              pt: "Torresmo",
+              it: "Ciccioli di maiale",
+            },
+            price: 60,
+          },
+          {
+            id: "extra-ny-steak",
             name: {
               es: "New York steak",
               en: "New York steak",
@@ -493,6 +543,53 @@ export const FUNK_MENU_GROUPS: MenuGroup[] = [
             it: "Suadero",
           },
         ],
+        choiceConfig: {
+          mode: "exact-count",
+          total: 3,
+          label: {
+            es: "Elige tus 3 tacos (puedes combinar)",
+            en: "Choose your 3 tacos (mix & match)",
+            fr: "Choisissez vos 3 tacos (au choix)",
+            de: "Wähle deine 3 Tacos (frei kombinierbar)",
+            pt: "Escolha seus 3 tacos (pode combinar)",
+            it: "Scegli i tuoi 3 tacos (puoi combinare)",
+          },
+          options: [
+            {
+              id: "taco-cochinita",
+              label: {
+                es: "Cochinita",
+                en: "Cochinita",
+                fr: "Cochinita",
+                de: "Cochinita",
+                pt: "Cochinita",
+                it: "Cochinita",
+              },
+            },
+            {
+              id: "taco-tinga",
+              label: {
+                es: "Tinga con salsa de mango",
+                en: "Tinga with mango salsa",
+                fr: "Tinga salsa mangue",
+                de: "Tinga mit Mango-Salsa",
+                pt: "Tinga com molho de manga",
+                it: "Tinga con salsa al mango",
+              },
+            },
+            {
+              id: "taco-suadero",
+              label: {
+                es: "Suadero",
+                en: "Suadero",
+                fr: "Suadero",
+                de: "Suadero",
+                pt: "Suadero",
+                it: "Suadero",
+              },
+            },
+          ],
+        },
         price: 210,
       },
     ],

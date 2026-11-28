@@ -65,7 +65,7 @@ export function HomeLanding({
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-4xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
+      <main className="mx-auto max-w-4xl px-4 pb-28 pt-8 sm:px-6 sm:pt-12">
         {/* Hero Intro */}
         <section className="relative mb-8 sm:mb-10">
           <p className="font-display text-[11px] font-semibold uppercase tracking-[0.26em] text-[#3F7D58]">
@@ -106,25 +106,27 @@ export function HomeLanding({
                 className="h-full w-full object-cover object-left transition duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent opacity-60" />
-              {openMap.funk && (
-                <span className="absolute right-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 shadow-sm backdrop-blur-md">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  {t.servingNow}
-                </span>
-              )}
             </div>
 
-            <div className="flex flex-1 flex-col justify-between p-5 pt-3 sm:p-6 sm:pt-4">
+            <div className="flex flex-1 flex-col justify-between p-5 pt-4 sm:p-6 sm:pt-4">
               <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1542D8]/10 px-3 py-1 text-[11px] font-semibold text-[#1542D8]">
-                    <Clock className="h-3 w-3" />
-                    {funkSection.scheduleLabel[locale]}
-                  </span>
-                  <ArrowUpRight className="h-5 w-5 text-[#1542D8] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1542D8]/10 px-3 py-1 text-[11px] font-semibold text-[#1542D8]">
+                      <Clock className="h-3 w-3" />
+                      {funkSection.scheduleLabel[locale]}
+                    </span>
+                    {openMap.funk && (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                        {t.servingNow}
+                      </span>
+                    )}
+                  </div>
+                  <ArrowUpRight className="h-5 w-5 shrink-0 text-[#1542D8] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </div>
 
-                <h2 className="mt-3 font-display text-2xl font-extrabold tracking-wide text-[#1542D8]">
+                <h2 className="mt-3.5 font-display text-2xl font-extrabold tracking-wide text-[#1542D8]">
                   FUNK{" "}
                   <span className="font-normal text-[#0B74E8]">am. & pm.</span>
                 </h2>
@@ -133,7 +135,7 @@ export function HomeLanding({
                 </p>
               </div>
 
-              <div className="mt-5 flex items-center justify-between">
+              <div className="mt-5 flex items-center justify-between border-t border-neutral-100 pt-4">
                 <FunkSquiggle className="h-3.5 w-28 text-[#1542D8]/60" />
                 <span className="font-display text-xs font-bold uppercase tracking-widest text-[#1542D8]">
                   {t.exploreMenu}
@@ -157,20 +159,20 @@ export function HomeLanding({
               className="pointer-events-none absolute -right-4 -top-4 h-44 w-auto object-contain opacity-90 mix-blend-multiply transition duration-500 group-hover:scale-105"
             />
 
-            <div className="relative z-10 flex items-start justify-between">
-              <div className="flex flex-col gap-3">
-                <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#3F7D58]/10 px-3 py-1 text-[11px] font-semibold text-[#3F7D58]">
+            <div className="relative z-10 flex items-start justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3F7D58]/10 px-3 py-1 text-[11px] font-semibold text-[#3F7D58]">
                   <Clock className="h-3 w-3" />
                   {vaSection.scheduleLabel[locale]}
                 </span>
                 {openMap["verde-azzul"] && (
-                  <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-700">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                     {t.servingNow}
                   </span>
                 )}
               </div>
-              <ArrowUpRight className="h-5 w-5 text-[#2847B8] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <ArrowUpRight className="h-5 w-5 shrink-0 text-[#2847B8] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </div>
 
             <div className="relative z-10 mt-10">
@@ -219,7 +221,7 @@ export function HomeLanding({
                   {pizzaSection.scheduleLabel[locale]}
                 </span>
                 {openMap.pizzas && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-700">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                     {t.servingNow}
                   </span>
@@ -267,31 +269,32 @@ export function HomeLanding({
                 alt="Carta de Vinos VerdeAzzul"
                 className="h-full w-full object-cover object-center transition duration-700 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
-              <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-semibold text-neutral-900 backdrop-blur-md">
-                  <Wine className="h-3 w-3 text-[#2847B8]" />
-                  {drinksSection.scheduleLabel[locale]}
-                </span>
-                {openMap.drinks && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 backdrop-blur-md">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    {t.servingNow}
-                  </span>
-                )}
-              </div>
+              <div className="absolute inset-0 bg-gradient-to-t from-white/50 via-transparent to-transparent" />
             </div>
 
             <div className="flex flex-1 flex-col justify-between p-5 pt-4 sm:p-6 sm:pt-4">
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <h2 className="font-display text-2xl font-extrabold tracking-tight text-neutral-950">
-                    {t.subTabs.drinksWines}{" "}
-                    <span className="font-light text-neutral-400">&</span>{" "}
-                    <span className="text-[#1542D8]">drinks.</span>
-                  </h2>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2847B8]/10 px-3 py-1 text-[11px] font-semibold text-[#2847B8]">
+                      <Wine className="h-3 w-3" />
+                      {drinksSection.scheduleLabel[locale]}
+                    </span>
+                    {openMap.drinks && (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-700">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                        {t.servingNow}
+                      </span>
+                    )}
+                  </div>
                   <ArrowUpRight className="h-5 w-5 shrink-0 text-[#2847B8] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </div>
+
+                <h2 className="mt-3.5 font-display text-2xl font-extrabold tracking-tight text-neutral-950">
+                  {t.subTabs.drinksWines}{" "}
+                  <span className="font-light text-neutral-400">&</span>{" "}
+                  <span className="text-[#1542D8]">drinks.</span>
+                </h2>
                 <p className="mt-1.5 text-sm text-neutral-600">
                   {drinksSection.subtitle[locale]}
                 </p>

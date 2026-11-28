@@ -14,9 +14,28 @@ export type DietaryTag =
 export type AccentTone = "cobalt" | "cerulean" | "sage" | "terracotta" | "ocean" | "pink" | "mint" | "ink";
 
 export interface MenuExtra {
+  id?: string;
   name: LocalizedText;
   price: number;
 }
+
+export interface ChoiceOption {
+  id: string;
+  label: LocalizedText;
+}
+
+export type MenuChoiceConfig =
+  | {
+      mode: "single";
+      label: LocalizedText;
+      options: ChoiceOption[];
+    }
+  | {
+      mode: "exact-count";
+      total: number;
+      label: LocalizedText;
+      options: ChoiceOption[];
+    };
 
 export interface MenuItem {
   id: string;
@@ -25,6 +44,7 @@ export interface MenuItem {
   price?: number;
   unitNote?: LocalizedText;
   options?: LocalizedText[];
+  choiceConfig?: MenuChoiceConfig;
   extras?: MenuExtra[];
   image?: string;
   tags?: DietaryTag[];
@@ -65,4 +85,18 @@ export interface SectionConfig {
   openHour: number;
   closeHour: number;
   allDay?: boolean;
+}
+
+export type HotelSpotId = "pier" | "pool" | "lagoon" | "room" | "daypass" | "other";
+
+export interface CartItem {
+  key: string;
+  nameEs: string;
+  displayName: LocalizedText;
+  detailsEs?: string;
+  detailsLocalized?: LocalizedText;
+  note?: string;
+  price: number;
+  quantity: number;
+  sectionLabel: string;
 }
