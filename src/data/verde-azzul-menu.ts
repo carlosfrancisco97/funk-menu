@@ -392,12 +392,12 @@ export const VERDE_AZZUL_MENU_GROUPS: MenuGroup[] = [
       {
         id: "va-berenjena",
         name: {
-          es: "Berenjena de la Suerte",
-          en: "Berenjena de la Suerte",
-          fr: "Berenjena de la Suerte",
-          de: "Berenjena de la Suerte",
-          pt: "Berenjena de la Suerte",
-          it: "Berenjena de la Suerte",
+          es: "Berenjena",
+          en: "Berenjena",
+          fr: "Berenjena",
+          de: "Berenjena",
+          pt: "Berenjena",
+          it: "Berenjena",
         },
         description: {
           es: "Berenjena, carbón, cacahuate y menta.",
