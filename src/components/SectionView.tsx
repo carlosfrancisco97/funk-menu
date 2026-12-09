@@ -6,6 +6,7 @@ import {
   Check,
   ChevronDown,
   Clock,
+  Eye,
   Minus,
   PencilLine,
   Plus,
@@ -13,29 +14,29 @@ import {
 import type { Locale } from "@/i18n/config";
 import { UI_STRINGS } from "@/i18n/ui";
 import {
-  FUNK_AM_SCHEDULE_LABEL,
-  FUNK_PM_SCHEDULE_LABEL,
   MENU_SECTIONS,
+  VERDE_AZZUL_SUBTAB_SCHEDULES,
   getBacalarDecimalHour,
+  getDefaultVerdeAzzulSubTab,
   isSectionIdOpen,
   isSectionOpenNow,
 } from "@/data/sections";
-import { FUNK_MENU_GROUPS } from "@/data/funk-menu";
 import { VERDE_AZZUL_MENU_GROUPS } from "@/data/verde-azzul-menu";
-import { PIZZAS_MENU_GROUPS } from "@/data/pizzas-menu";
 import { DRINKS_MENU_GROUPS, WINE_LIST } from "@/data/drinks-menu";
 import type {
   AccentTone,
   CartItem,
+  DrinksSubTab,
   MenuGroup,
   MenuItem,
   SectionId,
+  VerdeAzzulSubTab,
   WineItem,
 } from "@/types/menu";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ItemCustomizerModal } from "./ItemCustomizerModal";
+import { ItemPhotoModal } from "./ItemPhotoModal";
 import {
-  FunkSquiggle,
   VerdeHeartDivider,
   VerdeLeafIcon,
   VerdeMartiniIcon,
@@ -46,10 +47,12 @@ import {
 
 interface SectionViewProps {
   sectionId: SectionId;
+  initialVerdeAzzulTab?: VerdeAzzulSubTab;
   locale: Locale;
   onLocaleChange: (next: Locale) => void;
-  onSelectSection: (section: SectionId) => void;
+  onSelectSection: (section: SectionId, subTab?: VerdeAzzulSubTab) => void;
   onBackHome: () => void;
+  onActiveSubTabChange?: (subTab?: string) => void;
   now: Date | null;
   cart: CartItem[];
   onAddToCart: (item: Omit<CartItem, "quantity">, qty?: number) => void;
@@ -111,6 +114,25 @@ const ACCENT_SUBTLE_BG: Record<AccentTone, string> = {
   ink: "bg-neutral-50",
 };
 
+const ACCENT_ICON_BTN: Record<AccentTone, string> = {
+  cobalt:
+    "bg-[#1542D8]/10 text-[#1542D8] ring-[#1542D8]/20 hover:bg-[#1542D8] hover:text-white",
+  cerulean:
+    "bg-[#0B74E8]/10 text-[#0B74E8] ring-[#0B74E8]/20 hover:bg-[#0B74E8] hover:text-white",
+  sage:
+    "bg-[#3F7D58]/10 text-[#3F7D58] ring-[#3F7D58]/25 hover:bg-[#3F7D58] hover:text-white",
+  terracotta:
+    "bg-[#C4703F]/12 text-[#B55426] ring-[#C4703F]/25 hover:bg-[#C4703F] hover:text-white",
+  ocean:
+    "bg-[#2847B8]/10 text-[#2847B8] ring-[#2847B8]/25 hover:bg-[#2847B8] hover:text-white",
+  pink:
+    "bg-[#C92A8F]/10 text-[#C92A8F] ring-[#C92A8F]/20 hover:bg-[#C92A8F] hover:text-white",
+  mint:
+    "bg-[#0D8A6A]/10 text-[#0D8A6A] ring-[#0D8A6A]/20 hover:bg-[#0D8A6A] hover:text-white",
+  ink:
+    "bg-neutral-900/8 text-neutral-900 ring-neutral-900/15 hover:bg-neutral-900 hover:text-white",
+};
+
 function GroupBrandIcon({
   icon,
   className,
@@ -136,10 +158,12 @@ function GroupBrandIcon({
 
 export function SectionView({
   sectionId,
+  initialVerdeAzzulTab,
   locale,
   onLocaleChange,
   onSelectSection,
   onBackHome,
+  onActiveSubTabChange,
   now,
   cart,
   onAddToCart,
@@ -151,10 +175,10 @@ export function SectionView({
 
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const switcherRef = useRef<HTMLDivElement>(null);
-  const [funkTab, setFunkTab] = useState<"am" | "pm" | "desserts">("pm");
-  const [drinksTab, setDrinksTab] = useState<"wines" | "cocktails" | "fresh">(
-    "wines"
+  const [vaTab, setVaTab] = useState<VerdeAzzulSubTab>(
+    initialVerdeAzzulTab ?? getDefaultVerdeAzzulSubTab(now)
   );
+  const [drinksTab, setDrinksTab] = useState<DrinksSubTab>("wines");
   const [customizingTarget, setCustomizingTarget] = useState<{
     item: MenuItem;
     subTab?: string;
@@ -162,28 +186,48 @@ export function SectionView({
     accent: AccentTone;
     sectionBadge: string;
   } | null>(null);
+  const [photoTarget, setPhotoTarget] = useState<{
+    item: MenuItem;
+    subTab?: string;
+    effectivePrice?: number;
+    accent: AccentTone;
+    sectionBadge: string;
+    hasConfigurator: boolean;
+  } | null>(null);
+
+  // Sync if parent explicitly requests a specific VerdeAzzul tab (e.g., from Home shortcut or URL ?section=pizzas)
+  useEffect(() => {
+    if (initialVerdeAzzulTab) {
+      setVaTab(initialVerdeAzzulTab);
+    }
+  }, [initialVerdeAzzulTab]);
+
+  // Auto-select Breakfast (< 2:00 PM) vs Lunch & Dinner (>= 2:00 PM) once if no explicit tab was requested
+  const didAutoSelectVaRef = useRef(Boolean(initialVerdeAzzulTab));
+  useEffect(() => {
+    if (didAutoSelectVaRef.current || initialVerdeAzzulTab) return;
+    const decimal = getBacalarDecimalHour(now);
+    if (decimal === null) return;
+    didAutoSelectVaRef.current = true;
+    setVaTab(decimal < 14 ? "breakfast" : "kitchen");
+  }, [now, initialVerdeAzzulTab]);
+
+  const currentSubTab = sectionId === "verde-azzul" ? vaTab : drinksTab;
+
+  // Report active sub-tab upward so OrderDrawer respects sub-tab opening hours
+  useEffect(() => {
+    onActiveSubTabChange?.(currentSubTab);
+  }, [currentSubTab, onActiveSubTabChange]);
 
   const isOpen =
-    sectionId === "funk"
-      ? isSectionIdOpen("funk", now, funkTab)
+    sectionId === "verde-azzul"
+      ? isSectionIdOpen("verde-azzul", now, vaTab)
       : isSectionOpenNow(sectionConfig, now);
 
   const activeScheduleLabel =
-    sectionId === "funk"
-      ? funkTab === "am"
-        ? FUNK_AM_SCHEDULE_LABEL[locale]
-        : FUNK_PM_SCHEDULE_LABEL[locale]
+    sectionId === "verde-azzul"
+      ? VERDE_AZZUL_SUBTAB_SCHEDULES[vaTab].scheduleLabel[locale]
       : sectionConfig.scheduleLabel[locale];
-
-  // Auto-select FUNK AM (< 1:00 PM) vs PM (>= 1:00 PM) once when entering
-  const didAutoSelectFunkRef = useRef(false);
-  useEffect(() => {
-    if (didAutoSelectFunkRef.current) return;
-    const decimal = getBacalarDecimalHour(now);
-    if (decimal === null) return;
-    didAutoSelectFunkRef.current = true;
-    setFunkTab(decimal < 13 ? "am" : "pm");
-  }, [now]);
 
   // Close section dropdown on outside click
   useEffect(() => {
@@ -204,45 +248,56 @@ export function SectionView({
     onSelectSection(next);
   };
 
-  // Menu groups: full continuous scroll for VerdeAzzul & Pizzas; underline sub-tabs for FUNK & Drinks
+  const handleSelectVaTab = (nextTab: VerdeAzzulSubTab) => {
+    didAutoSelectVaRef.current = true;
+    setVaTab(nextTab);
+    const url = new URL(window.location.href);
+    url.searchParams.set("section", "verde-azzul");
+    url.searchParams.set("tab", nextTab);
+    window.history.replaceState({}, "", url.toString());
+  };
+
   const activeGroups = useMemo(() => {
-    if (sectionId === "funk") {
-      return FUNK_MENU_GROUPS.filter((g) => g.subTab === funkTab);
-    }
     if (sectionId === "verde-azzul") {
-      return VERDE_AZZUL_MENU_GROUPS;
-    }
-    if (sectionId === "pizzas") {
-      return PIZZAS_MENU_GROUPS;
+      return VERDE_AZZUL_MENU_GROUPS.filter((g) => g.subTab === vaTab);
     }
     if (sectionId === "drinks" && drinksTab !== "wines") {
       return DRINKS_MENU_GROUPS.filter((g) => g.subTab === drinksTab);
     }
     return [];
-  }, [sectionId, funkTab, drinksTab]);
+  }, [sectionId, vaTab, drinksTab]);
 
   const sectionShortLabel = (id: SectionId) => {
-    if (id === "funk") return "FUNK";
     if (id === "verde-azzul") return "VerdeAzzul";
-    if (id === "pizzas") return "Wood Fire Pizzas";
     return `${t.subTabs.drinksWines} & Drinks`;
   };
 
   const sectionDotColor = (id: SectionId) => {
-    if (id === "funk") return "bg-[#1542D8]";
     if (id === "verde-azzul") return "bg-[#3F7D58]";
-    if (id === "pizzas") return "bg-[#C4703F]";
     return "bg-[#2847B8]";
   };
 
-  const headerAccentText =
-    sectionId === "funk"
-      ? "text-[#1542D8]"
-      : sectionId === "verde-azzul"
-        ? "text-[#3F7D58]"
-        : sectionId === "pizzas"
-          ? "text-[#B55426]"
-          : "text-[#2847B8]";
+  const vaTabAccentColor: Record<VerdeAzzulSubTab, string> = {
+    breakfast: "text-[#0B74E8]",
+    kitchen: "text-[#3F7D58]",
+    pizzas: "text-[#C4703F]",
+    desserts: "text-[#C4703F]",
+  };
+
+  const vaTabUnderlineBg: Record<VerdeAzzulSubTab, string> = {
+    breakfast: "bg-[#0B74E8]",
+    kitchen: "bg-[#3F7D58]",
+    pizzas: "bg-[#C4703F]",
+    desserts: "bg-[#C4703F]",
+  };
+
+  const getSectionBadgeEs = (subTab: string) => {
+    if (sectionId === "drinks") return "Bebidas";
+    if (subTab === "breakfast") return "VerdeAzzul · Desayunos";
+    if (subTab === "pizzas") return "VerdeAzzul · Pizzas";
+    if (subTab === "desserts") return "VerdeAzzul · Postres";
+    return "VerdeAzzul";
+  };
 
   return (
     <div className="min-h-screen bg-white text-neutral-900">
@@ -281,7 +336,7 @@ export function SectionView({
               {switcherOpen && (
                 <div
                   role="menu"
-                  className="absolute left-0 mt-2 w-64 overflow-hidden rounded-2xl border border-neutral-200/90 bg-white p-1.5 shadow-xl shadow-black/10 z-50"
+                  className="absolute left-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-neutral-200/90 bg-white p-1.5 shadow-xl shadow-black/10"
                 >
                   {MENU_SECTIONS.map((sec) => {
                     const active = sec.id === sectionId;
@@ -336,48 +391,9 @@ export function SectionView({
         </div>
       </header>
 
-      {/* SECTION-SPECIFIC VISUAL HERO (Clean inline typography instead of badge pills) */}
-      {sectionId === "funk" && (
-        <section className="mx-auto max-w-3xl">
-          <div className="overflow-hidden bg-[#FAF9F6] sm:mx-6 sm:mt-4 sm:rounded-3xl">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={
-                funkTab === "am"
-                  ? "/images/brand/funk-am-banner.png"
-                  : "/images/brand/funk-pm-banner.png"
-              }
-              alt="FUNK Resto-Club"
-              className="h-auto w-full object-contain"
-            />
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 pt-3.5 sm:px-6">
-            <p className="flex flex-wrap items-center gap-2 text-xs font-medium text-neutral-500">
-              <span className={`inline-flex items-center gap-1 font-semibold ${headerAccentText}`}>
-                <Clock className="h-3.5 w-3.5" />
-                {activeScheduleLabel}
-              </span>
-              {isOpen && (
-                <>
-                  <span className="text-neutral-300">·</span>
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    {t.servingNow}
-                  </span>
-                </>
-              )}
-            </p>
-            {locale !== "en" && (
-              <p className="font-script text-base text-[#0B74E8]">
-                {t.hotelNote}
-              </p>
-            )}
-          </div>
-        </section>
-      )}
-
+      {/* SECTION VISUAL HERO */}
       {sectionId === "verde-azzul" && (
-        <section className="relative mx-auto max-w-3xl overflow-hidden px-4 pb-1 pt-7 sm:px-6 sm:pt-9">
+        <section className="relative mx-auto max-w-3xl overflow-hidden px-4 pb-1 pt-6 sm:px-6 sm:pt-8">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/brand/verde-azzul-brush.png"
@@ -390,54 +406,35 @@ export function SectionView({
             <img
               src="/images/brand/verde-azzul-logo.png"
               alt="VERDE AZZUL"
-              className="h-14 w-auto object-contain mix-blend-multiply sm:h-16"
+              className="h-12 w-auto object-contain mix-blend-multiply sm:h-14"
             />
-            <p className="mt-2.5 text-sm text-neutral-600">
-              {sectionConfig.subtitle[locale]}
+            <p className="mt-2 text-sm text-neutral-600">
+              {vaTab === "pizzas"
+                ? t.woodFireSubtitle
+                : sectionConfig.subtitle[locale]}
             </p>
-            <p className="mt-2 flex flex-wrap items-center gap-2 text-xs font-medium text-neutral-500">
-              <span className="inline-flex items-center gap-1 font-semibold text-[#3F7D58]">
-                <Clock className="h-3.5 w-3.5" />
-                {sectionConfig.scheduleLabel[locale]}
-              </span>
-              {isOpen && (
-                <>
-                  <span className="text-neutral-300">·</span>
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    {t.servingNow}
-                  </span>
-                </>
-              )}
-            </p>
-          </div>
-        </section>
-      )}
-
-      {sectionId === "pizzas" && (
-        <section className="mx-auto max-w-3xl px-4 pb-1 pt-5 sm:px-6 sm:pt-7">
-          <div className="relative overflow-hidden rounded-3xl border border-[#C4703F]/20 bg-gradient-to-br from-[#FFF8F2] via-white to-[#FFEDE0] p-6 sm:p-8">
-            <p className="flex flex-wrap items-center gap-2 text-xs font-medium text-neutral-500">
-              <span className="inline-flex items-center gap-1 font-semibold text-[#B55426]">
-                <Clock className="h-3.5 w-3.5" />
-                {sectionConfig.scheduleLabel[locale]}
-              </span>
-              {isOpen && (
-                <>
-                  <span className="text-[#C4703F]/40">·</span>
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    {t.servingNow}
-                  </span>
-                </>
-              )}
-            </p>
-            <h1 className="mt-3 font-display text-3xl font-extrabold uppercase tracking-tight text-neutral-950 sm:text-4xl">
-              WOOD FIRE <span className="text-[#C4703F]">FUNKY OVEN</span>
-            </h1>
-            <p className="mt-1 text-sm text-neutral-600">
-              {t.woodFireSubtitle}
-            </p>
+            <div className="mt-2.5 flex flex-col gap-1 pr-24 sm:pr-32">
+              <p className="flex flex-wrap items-center gap-2 text-xs font-medium text-neutral-500">
+                <span
+                  className={`inline-flex items-center gap-1 font-semibold ${vaTabAccentColor[vaTab]}`}
+                >
+                  <Clock className="h-3.5 w-3.5" />
+                  {activeScheduleLabel}
+                </span>
+                {isOpen && (
+                  <>
+                    <span className="text-neutral-300">·</span>
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      {t.servingNow}
+                    </span>
+                  </>
+                )}
+              </p>
+              <p className="text-[11px] uppercase tracking-[0.2em] text-neutral-400">
+                {t.byGustavo}
+              </p>
+            </div>
           </div>
         </section>
       )}
@@ -468,88 +465,134 @@ export function SectionView({
                   <p className="mt-1 text-sm text-neutral-500">
                     {t.wineSubtitle}
                   </p>
+                  <p className="mt-3 flex flex-wrap items-center gap-2 text-xs font-medium text-neutral-500">
+                    <span className="inline-flex items-center gap-1 font-semibold text-[#2847B8]">
+                      <Clock className="h-3.5 w-3.5" />
+                      {activeScheduleLabel}
+                    </span>
+                    {isOpen && (
+                      <>
+                        <span className="text-neutral-300">·</span>
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                          {t.servingNow}
+                        </span>
+                      </>
+                    )}
+                  </p>
                 </div>
               </div>
             </div>
           ) : (
-            <div className="overflow-hidden bg-[#FAF9F6] sm:mx-6 sm:mt-4 sm:rounded-3xl">
+            <div className="relative overflow-hidden px-4 pb-1 pt-6 sm:px-6 sm:pt-8">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={
-                  drinksTab === "cocktails"
-                    ? "/images/brand/funk-drinks-banner.png"
-                    : "/images/brand/funk-fresh-banner.png"
-                }
-                alt="FUNK Drinks"
-                className="h-auto w-full object-contain"
+                src="/images/brand/verde-azzul-brush.png"
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-6 -top-2 h-40 w-auto opacity-80 mix-blend-multiply sm:h-48"
               />
+              <div className="relative z-10">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/brand/verde-azzul-logo.png"
+                  alt="VERDE AZZUL"
+                  className="h-11 w-auto object-contain mix-blend-multiply sm:h-13"
+                />
+                <p className="mt-2 text-sm text-neutral-600">
+                  {sectionConfig.subtitle[locale]}
+                </p>
+                <p className="mt-2 flex flex-wrap items-center gap-2 text-xs font-medium text-neutral-500">
+                  <span className="inline-flex items-center gap-1 font-semibold text-[#2847B8]">
+                    <Clock className="h-3.5 w-3.5" />
+                    {activeScheduleLabel}
+                  </span>
+                  {isOpen && (
+                    <>
+                      <span className="text-neutral-300">·</span>
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                        {t.servingNow}
+                      </span>
+                    </>
+                  )}
+                </p>
+              </div>
             </div>
           )}
         </section>
       )}
 
-      {/* Minimal Editorial Underline Tabs — ONLY shown in FUNK & Drinks (zero pill clutter) */}
-      {(sectionId === "funk" || sectionId === "drinks") && (
-        <nav className="sticky top-[54px] z-30 mt-3 border-b border-neutral-200/80 bg-white/95 backdrop-blur-md">
-          <div className="no-scrollbar mx-auto flex max-w-3xl gap-6 overflow-x-auto px-4 sm:px-6">
-            {sectionId === "funk" &&
-              (
-                [
-                  ["am", t.subTabs.funkAm],
-                  ["pm", t.subTabs.funkPm],
-                  ["desserts", t.subTabs.funkDesserts],
-                ] as const
-              ).map(([key, label]) => {
-                const active = funkTab === key;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setFunkTab(key)}
-                    className={`relative shrink-0 py-3 font-display text-xs font-bold uppercase tracking-[0.14em] transition ${
-                      active
-                        ? "text-[#1542D8]"
-                        : "text-neutral-400 hover:text-neutral-700"
-                    }`}
-                  >
-                    {label}
-                    {active && (
-                      <span className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-full bg-[#1542D8]" />
-                    )}
-                  </button>
-                );
-              })}
+      {/* Editorial Underline Sub-Tabs */}
+      <nav className="sticky top-[54px] z-30 mt-3 border-b border-neutral-200/80 bg-white/95 backdrop-blur-md">
+        <div className="no-scrollbar mx-auto flex max-w-3xl gap-6 overflow-x-auto px-4 sm:px-6">
+          {sectionId === "verde-azzul" &&
+            (
+              [
+                ["breakfast", t.subTabs.vaBreakfast],
+                ["kitchen", t.subTabs.vaKitchen],
+                ["pizzas", t.subTabs.vaPizzas],
+                ["desserts", t.subTabs.vaDesserts],
+              ] as const
+            ).map(([key, label]) => {
+              const active = vaTab === key;
+              const tabOpen = isSectionIdOpen("verde-azzul", now, key);
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => handleSelectVaTab(key)}
+                  className={`relative flex shrink-0 items-center gap-1.5 py-3 font-display text-xs font-bold uppercase tracking-[0.14em] transition ${
+                    active
+                      ? vaTabAccentColor[key]
+                      : "text-neutral-400 hover:text-neutral-700"
+                  }`}
+                >
+                  {tabOpen && (
+                    <span
+                      className="h-1.5 w-1.5 rounded-full bg-emerald-500"
+                      title={t.servingNow}
+                    />
+                  )}
+                  <span>{label}</span>
+                  {active && (
+                    <span
+                      className={`absolute inset-x-0 bottom-0 h-[2.5px] rounded-full ${vaTabUnderlineBg[key]}`}
+                    />
+                  )}
+                </button>
+              );
+            })}
 
-            {sectionId === "drinks" &&
-              (
-                [
-                  ["wines", t.subTabs.drinksWines],
-                  ["cocktails", t.subTabs.drinksCocktails],
-                  ["fresh", t.subTabs.drinksFresh],
-                ] as const
-              ).map(([key, label]) => {
-                const active = drinksTab === key;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setDrinksTab(key)}
-                    className={`relative shrink-0 py-3 font-display text-xs font-bold uppercase tracking-[0.14em] transition ${
-                      active
-                        ? "text-[#2847B8]"
-                        : "text-neutral-400 hover:text-neutral-700"
-                    }`}
-                  >
-                    {label}
-                    {active && (
-                      <span className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-full bg-[#2847B8]" />
-                    )}
-                  </button>
-                );
-              })}
-          </div>
-        </nav>
-      )}
+          {sectionId === "drinks" &&
+            (
+              [
+                ["wines", t.subTabs.drinksWines],
+                ["cocktails", t.subTabs.drinksCocktails],
+                ["fresh", t.subTabs.drinksFresh],
+              ] as const
+            ).map(([key, label]) => {
+              const active = drinksTab === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setDrinksTab(key)}
+                  className={`relative shrink-0 py-3 font-display text-xs font-bold uppercase tracking-[0.14em] transition ${
+                    active
+                      ? "text-[#2847B8]"
+                      : "text-neutral-400 hover:text-neutral-700"
+                  }`}
+                >
+                  {label}
+                  {active && (
+                    <span className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-full bg-[#2847B8]" />
+                  )}
+                </button>
+              );
+            })}
+        </div>
+      </nav>
 
       {/* MENU CONTENT */}
       <main className="mx-auto max-w-3xl px-4 pb-28 pt-6 sm:px-6">
@@ -584,8 +627,9 @@ export function SectionView({
               const titleColor = ACCENT_TEXT[group.accent];
               const borderColor = ACCENT_BORDER[group.accent];
               const subtleBg = ACCENT_SUBTLE_BG[group.accent];
-              const isVerdeAzzul = sectionId === "verde-azzul";
-              const isFunk = sectionId === "funk" || sectionId === "drinks";
+              const isEditorialCard =
+                sectionId === "verde-azzul" &&
+                (group.subTab === "kitchen" || group.subTab === "desserts");
 
               return (
                 <section key={group.id} className="space-y-4">
@@ -597,14 +641,13 @@ export function SectionView({
                           icon={group.icon}
                           className={titleColor}
                         />
-                        {!(isVerdeAzzul && group.subTab === "food") && (
-                          <h2
-                            className={`font-display text-xl uppercase tracking-[0.14em] sm:text-2xl ${isVerdeAzzul ? "font-medium" : "font-extrabold"
-                              } ${titleColor}`}
-                          >
-                            {group.name[locale]}
-                          </h2>
-                        )}
+                        <h2
+                          className={`font-display text-xl uppercase tracking-[0.14em] sm:text-2xl ${
+                            isEditorialCard ? "font-semibold" : "font-extrabold"
+                          } ${titleColor}`}
+                        >
+                          {group.name[locale]}
+                        </h2>
                       </div>
                       {group.priceNote && (
                         <span
@@ -615,19 +658,14 @@ export function SectionView({
                       )}
                     </div>
                     {group.subtitle && (
-                      <p className="mt-1 text-xs text-neutral-500">
+                      <p className="mt-1 text-xs leading-relaxed text-neutral-500">
                         {group.subtitle[locale]}
                       </p>
                     )}
                   </div>
 
                   {/* Items List */}
-                  <div
-                    className={`grid gap-3.5 ${group.items.every((i) => !i.description)
-                      ? "sm:grid-cols-2"
-                      : "sm:grid-cols-2"
-                      }`}
-                  >
+                  <div className="grid gap-3.5 sm:grid-cols-2">
                     {group.items.map((item) => {
                       const effectivePrice =
                         typeof item.price === "number"
@@ -648,29 +686,45 @@ export function SectionView({
                             c.key.startsWith(`item:${item.id}|`)
                         )
                         .reduce((sum, c) => sum + c.quantity, 0);
-                      const sectionBadge =
-                        sectionId === "funk"
-                          ? "FUNK"
-                          : sectionId === "verde-azzul"
-                            ? "VerdeAzzul"
-                            : sectionId === "pizzas"
-                              ? "Pizzas"
-                              : "Bebidas";
+                      const sectionBadge = getSectionBadgeEs(group.subTab);
+
+                      const openPhotoPreview = () =>
+                        setPhotoTarget({
+                          item,
+                          subTab: group.subTab,
+                          effectivePrice,
+                          accent: group.accent,
+                          sectionBadge,
+                          hasConfigurator,
+                        });
+
+                      const openCustomizer = () => {
+                        if (typeof effectivePrice !== "number") return;
+                        setCustomizingTarget({
+                          item,
+                          subTab: group.subTab,
+                          basePrice: effectivePrice,
+                          accent: group.accent,
+                          sectionBadge,
+                        });
+                      };
 
                       return (
                         <article
                           key={item.id}
-                          className={`flex flex-col justify-between rounded-2xl border p-4 transition hover:shadow-sm ${borderColor} ${isVerdeAzzul ? "bg-white" : subtleBg
-                            }`}
+                          className={`flex flex-col justify-between rounded-2xl border p-4 transition hover:shadow-sm ${borderColor} ${
+                            isEditorialCard ? "bg-white" : subtleBg
+                          }`}
                         >
                           <div>
                             <div className="flex items-baseline justify-between gap-3">
-                              <div className="flex flex-wrap items-baseline gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
                                 <h3
-                                  className={`font-display text-base uppercase tracking-[0.09em] ${isVerdeAzzul
-                                    ? "font-medium"
-                                    : "font-bold"
-                                    } ${titleColor}`}
+                                  className={`font-display text-base uppercase tracking-[0.09em] ${
+                                    isEditorialCard
+                                      ? "font-semibold"
+                                      : "font-bold"
+                                  } ${titleColor}`}
                                 >
                                   {item.name[locale]}
                                 </h3>
@@ -678,6 +732,17 @@ export function SectionView({
                                   <span className="text-xs font-medium text-neutral-500">
                                     ({item.unitNote[locale]})
                                   </span>
+                                )}
+                                {item.image && (
+                                  <button
+                                    type="button"
+                                    onClick={openPhotoPreview}
+                                    title={t.viewPhoto}
+                                    aria-label={`${t.viewPhoto}: ${item.name[locale]}`}
+                                    className={`relative -my-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full ring-1 transition active:scale-90 after:absolute after:-inset-2 after:content-[''] ${ACCENT_ICON_BTN[group.accent]}`}
+                                  >
+                                    <Eye className="h-3.5 w-3.5 stroke-[2.2]" />
+                                  </button>
                                 )}
                               </div>
                               {typeof effectivePrice === "number" && (
@@ -691,24 +756,23 @@ export function SectionView({
 
                             {item.description && (
                               <p
-                                className={`mt-1.5 text-sm leading-relaxed ${isVerdeAzzul
-                                  ? `${titleColor} opacity-85`
-                                  : isFunk
-                                    ? "text-[#1542D8]/85"
+                                className={`mt-1.5 text-sm leading-relaxed ${
+                                  isEditorialCard
+                                    ? `${titleColor} opacity-85`
                                     : "text-neutral-600"
-                                  }`}
+                                }`}
                               >
                                 {item.description[locale]}
                               </p>
                             )}
 
-                            {/* Options list (e.g. Tacos) */}
+                            {/* Options list */}
                             {item.options && item.options.length > 0 && (
                               <div className="mt-2.5 space-y-1 border-t border-neutral-200/70 pt-2">
                                 <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-400">
                                   {t.optionsLabel}
                                 </p>
-                                <ul className="space-y-0.5 text-xs font-medium text-[#1542D8]">
+                                <ul className="space-y-0.5 text-xs font-medium text-[#2847B8]">
                                   {item.options.map((opt, idx) => (
                                     <li key={idx}>· {opt[locale]}</li>
                                   ))}
@@ -718,7 +782,7 @@ export function SectionView({
 
                             {/* Extras list (e.g. Chilaquiles add-ons) */}
                             {item.extras && item.extras.length > 0 && (
-                              <div className="mt-3 space-y-1 rounded-xl bg-white/90 p-2.5 border border-[#0B74E8]/15">
+                              <div className="mt-3 space-y-1 rounded-xl border border-[#0B74E8]/15 bg-white/90 p-2.5">
                                 <p className="text-[10px] font-bold uppercase tracking-widest text-[#0B74E8]">
                                   {t.extrasLabel}
                                 </p>
@@ -737,21 +801,13 @@ export function SectionView({
                             )}
                           </div>
 
-                          {/* Quick Order Action — only enabled during section opening hours */}
+                          {/* Quick Order Action — only enabled during sub-tab opening hours */}
                           {isOpen && typeof effectivePrice === "number" && (
                             <div className="mt-3.5 flex items-center justify-end gap-1.5 pt-1">
                               {hasConfigurator ? (
                                 <button
                                   type="button"
-                                  onClick={() =>
-                                    setCustomizingTarget({
-                                      item,
-                                      subTab: group.subTab,
-                                      basePrice: effectivePrice,
-                                      accent: group.accent,
-                                      sectionBadge,
-                                    })
-                                  }
+                                  onClick={openCustomizer}
                                   className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-display text-[11px] font-semibold uppercase tracking-[0.08em] transition active:scale-95 ${
                                     configuredCount > 0
                                       ? ACCENT_SOLID_BG[group.accent]
@@ -770,15 +826,7 @@ export function SectionView({
                                 <>
                                   <button
                                     type="button"
-                                    onClick={() =>
-                                      setCustomizingTarget({
-                                        item,
-                                        subTab: group.subTab,
-                                        basePrice: effectivePrice,
-                                        accent: group.accent,
-                                        sectionBadge,
-                                      })
-                                    }
+                                    onClick={openCustomizer}
                                     title={t.order.addItemNote}
                                     className="flex h-7 w-7 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-500 transition hover:border-neutral-300 hover:text-neutral-900"
                                   >
@@ -816,15 +864,7 @@ export function SectionView({
                                 <>
                                   <button
                                     type="button"
-                                    onClick={() =>
-                                      setCustomizingTarget({
-                                        item,
-                                        subTab: group.subTab,
-                                        basePrice: effectivePrice,
-                                        accent: group.accent,
-                                        sectionBadge,
-                                      })
-                                    }
+                                    onClick={openCustomizer}
                                     title={t.order.addItemNote}
                                     className="flex h-7 w-7 items-center justify-center rounded-full border border-neutral-200/80 bg-white/80 text-neutral-400 transition hover:border-neutral-300 hover:bg-white hover:text-neutral-700"
                                   >
@@ -860,20 +900,13 @@ export function SectionView({
               );
             })}
 
-            {/* Authentic decorative closing motif */}
-            {sectionId === "funk" && (
-              <div className="flex justify-center pt-2">
-                <FunkSquiggle className="h-4 w-48 text-[#1542D8]/70" />
-              </div>
-            )}
-            {sectionId === "verde-azzul" && (
-              <div className="flex flex-col items-center gap-2 pt-4">
-                <VerdeHeartDivider className="h-6 w-28 text-[#3F7D58]" />
-                <p className="text-[11px] uppercase tracking-[0.22em] text-neutral-400">
-                  {t.byGustavo}
-                </p>
-              </div>
-            )}
+            {/* VerdeAzzul Closing Motif */}
+            <div className="flex flex-col items-center gap-2 pt-4">
+              <VerdeHeartDivider className="h-6 w-28 text-[#3F7D58]" />
+              <p className="text-[11px] uppercase tracking-[0.22em] text-neutral-400">
+                {t.byGustavo}
+              </p>
+            </div>
           </div>
         )}
 
@@ -884,7 +917,7 @@ export function SectionView({
         </footer>
       </main>
 
-      {/* Item Customizer Sheet (Choices, Tacos Mix & Match, Extras, Per-Item Note) */}
+      {/* Item Customizer Sheet (Choices, Extras, Per-Item Note) */}
       {isOpen && customizingTarget && (
         <ItemCustomizerModal
           item={customizingTarget.item}
@@ -896,6 +929,38 @@ export function SectionView({
           locale={locale}
           onClose={() => setCustomizingTarget(null)}
           onConfirm={(entry, qty) => onAddToCart(entry, qty)}
+        />
+      )}
+
+      {/* Item Photo Preview Sheet */}
+      {photoTarget && photoTarget.item.image && (
+        <ItemPhotoModal
+          item={photoTarget.item}
+          sectionId={sectionId}
+          subTab={photoTarget.subTab}
+          effectivePrice={photoTarget.effectivePrice}
+          accent={photoTarget.accent}
+          sectionBadge={photoTarget.sectionBadge}
+          hasConfigurator={photoTarget.hasConfigurator}
+          isOpen={isOpen}
+          locale={locale}
+          cart={cart}
+          onClose={() => setPhotoTarget(null)}
+          onAddToCart={onAddToCart}
+          onIncrement={onIncrement}
+          onDecrement={onDecrement}
+          onOpenCustomizer={() => {
+            if (typeof photoTarget.effectivePrice === "number") {
+              setCustomizingTarget({
+                item: photoTarget.item,
+                subTab: photoTarget.subTab,
+                basePrice: photoTarget.effectivePrice,
+                accent: photoTarget.accent,
+                sectionBadge: photoTarget.sectionBadge,
+              });
+            }
+            setPhotoTarget(null);
+          }}
         />
       )}
     </div>
@@ -1042,6 +1107,7 @@ function WineListView({
                               onAddToCart({
                                 key: glassKey,
                                 sectionId: "drinks",
+                                subTab: "wines",
                                 nameEs: `${wine.name} (Copa)`,
                                 displayName: makeWineDisplayName(
                                   wine.name,
@@ -1091,6 +1157,7 @@ function WineListView({
                                 onAddToCart({
                                   key: bottleKey,
                                   sectionId: "drinks",
+                                  subTab: "wines",
                                   nameEs: `${wine.name} (Botella)`,
                                   displayName: makeWineDisplayName(
                                     wine.name,
@@ -1176,6 +1243,7 @@ function WineListView({
                             onAddToCart({
                               key: glassKey,
                               sectionId: "drinks",
+                              subTab: "wines",
                               nameEs: `${wine.name} (Copa)`,
                               displayName: makeWineDisplayName(
                                 wine.name,

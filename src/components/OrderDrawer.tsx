@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
   Banknote,
@@ -56,24 +56,14 @@ interface ThemePalette {
 
 const SECTION_THEMES: Record<SectionId | "home", ThemePalette> = {
   home: {
-    barBorder: "border-[#1542D8]/20",
-    barShadow: "shadow-[0_14px_38px_-12px_rgba(21,66,216,0.28)]",
-    badgeBg: "bg-[#1542D8]/10 text-[#1542D8]",
-    ctaBg: "bg-[#1542D8] text-white",
-    ctaHover: "hover:bg-[#1035B0]",
-    accentText: "text-[#1542D8]",
-    chipActive: "border-[#1542D8] bg-[#1542D8] text-white",
-    ringFocus: "focus:border-[#1542D8]",
-  },
-  funk: {
-    barBorder: "border-[#1542D8]/25",
-    barShadow: "shadow-[0_14px_38px_-12px_rgba(21,66,216,0.3)]",
-    badgeBg: "bg-[#1542D8]/10 text-[#1542D8]",
-    ctaBg: "bg-[#1542D8] text-white",
-    ctaHover: "hover:bg-[#1035B0]",
-    accentText: "text-[#1542D8]",
-    chipActive: "border-[#1542D8] bg-[#1542D8] text-white",
-    ringFocus: "focus:border-[#1542D8]",
+    barBorder: "border-[#3F7D58]/25",
+    barShadow: "shadow-[0_14px_38px_-12px_rgba(63,125,88,0.24)]",
+    badgeBg: "bg-[#3F7D58]/12 text-[#3F7D58]",
+    ctaBg: "bg-[#3F7D58] text-white",
+    ctaHover: "hover:bg-[#336647]",
+    accentText: "text-[#3F7D58]",
+    chipActive: "border-[#3F7D58] bg-[#3F7D58] text-white",
+    ringFocus: "focus:border-[#3F7D58]",
   },
   "verde-azzul": {
     barBorder: "border-[#3F7D58]/25",
@@ -84,16 +74,6 @@ const SECTION_THEMES: Record<SectionId | "home", ThemePalette> = {
     accentText: "text-[#3F7D58]",
     chipActive: "border-[#3F7D58] bg-[#3F7D58] text-white",
     ringFocus: "focus:border-[#3F7D58]",
-  },
-  pizzas: {
-    barBorder: "border-[#C4703F]/30",
-    barShadow: "shadow-[0_14px_38px_-12px_rgba(196,112,63,0.26)]",
-    badgeBg: "bg-[#C4703F]/12 text-[#B55426]",
-    ctaBg: "bg-[#C4703F] text-white",
-    ctaHover: "hover:bg-[#A95B2E]",
-    accentText: "text-[#B55426]",
-    chipActive: "border-[#C4703F] bg-[#C4703F] text-white",
-    ringFocus: "focus:border-[#C4703F]",
   },
   drinks: {
     barBorder: "border-[#2847B8]/25",
@@ -114,6 +94,7 @@ function formatPrice(amount: number) {
 interface OrderDrawerProps {
   locale: Locale;
   activeSection: SectionId | null;
+  activeSubTab?: string;
   now: Date | null;
   items: CartItem[];
   isOpen: boolean;
@@ -134,6 +115,7 @@ interface OrderDrawerProps {
 export function OrderDrawer({
   locale,
   activeSection,
+  activeSubTab,
   now,
   items,
   isOpen,
@@ -154,11 +136,35 @@ export function OrderDrawer({
   const theme = SECTION_THEMES[activeSection ?? "home"];
   const [guestName, setGuestName] = useState("");
   const [roomNumber, setRoomNumber] = useState("");
+  const [didPrefillRoom, setDidPrefillRoom] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"card" | "cash" | null>(
     null
   );
   const [notes, setNotes] = useState("");
   const [openNoteKeys, setOpenNoteKeys] = useState<Record<string, boolean>>({});
+
+  // Prefill room once if QR passed ?spot=hab-4, while still letting guest clear or edit it freely
+  useEffect(() => {
+    if (!didPrefillRoom && spot === "room" && spotDetail) {
+      setRoomNumber(spotDetail);
+      setDidPrefillRoom(true);
+    }
+  }, [didPrefillRoom, spot, spotDetail]);
+
+  // Escape key close + body scroll lock when drawer is open
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isOpen, onClose]);
 
   const totalCount = items.reduce((acc, item) => acc + item.quantity, 0);
   const totalAmount = items.reduce(
@@ -166,9 +172,6 @@ export function OrderDrawer({
     0
   );
 
-  // Sync room prefill if QR passed ?spot=hab-4
-  const effectiveRoom =
-    roomNumber || (spot === "room" && spotDetail ? spotDetail : "");
   const requiresRoom = Boolean(spot && spot !== "daypass");
 
   const buildLocationEs = () => {
@@ -195,12 +198,12 @@ export function OrderDrawer({
     const locationEs = buildLocationEs();
     const lines: string[] = [];
 
-    lines.push("🍽️ *Nuevo pedido · Hotel BoaBoa*");
+    lines.push("🍽️ *Nuevo pedido · VerdeAzzul · Hotel BoaBoa*");
     if (locationEs) {
       lines.push(`📍 *Ubicación:* ${locationEs}`);
     }
-    if (requiresRoom && effectiveRoom.trim()) {
-      lines.push(`🚪 *Habitación:* ${effectiveRoom.trim()}`);
+    if (requiresRoom && roomNumber.trim()) {
+      lines.push(`🚪 *Habitación:* ${roomNumber.trim()}`);
     }
     if (guestName.trim()) {
       lines.push(`👤 *Nombre:* ${guestName.trim()}`);
@@ -215,22 +218,18 @@ export function OrderDrawer({
     lines.push(`🌐 *Idioma:* ${LOCALE_META[locale].shortLabel}`);
     lines.push("");
 
-    if (items.length > 0) {
-      for (const item of items) {
-        const lineTotal = item.price * item.quantity;
-        const detailsPart = item.detailsEs ? ` [${item.detailsEs}]` : "";
-        lines.push(
-          `• ${item.quantity}x ${item.nameEs}${detailsPart} (${item.sectionLabel}) — ${formatPrice(lineTotal)} MXN`
-        );
-        if (item.note && item.note.trim()) {
-          lines.push(`   ↳ _Nota: ${item.note.trim()}_`);
-        }
+    for (const item of items) {
+      const lineTotal = item.price * item.quantity;
+      const detailsPart = item.detailsEs ? ` [${item.detailsEs}]` : "";
+      lines.push(
+        `• ${item.quantity}x ${item.nameEs}${detailsPart} (${item.sectionLabel}) — ${formatPrice(lineTotal)} MXN`
+      );
+      if (item.note && item.note.trim()) {
+        lines.push(`   ↳ _Nota: ${item.note.trim()}_`);
       }
-      lines.push("");
-      lines.push(`*Total estimado: ${formatPrice(totalAmount)} MXN*`);
-    } else {
-      lines.push("Hola recepción, me gustaría hacer un pedido del menú.");
     }
+    lines.push("");
+    lines.push(`*Total estimado: ${formatPrice(totalAmount)} MXN*`);
 
     if (notes.trim()) {
       lines.push("");
@@ -245,14 +244,13 @@ export function OrderDrawer({
 
   const needsOtherDetail = spot === "other" && spotDetail.trim().length === 0;
   const hasName = guestName.trim().length > 0;
-  const hasRoom = !requiresRoom || effectiveRoom.trim().length > 0;
+  const hasRoom = !requiresRoom || roomNumber.trim().length > 0;
   const hasPayment = paymentMethod !== null;
-  const hasDrink = items.some(
-    (item) => item.sectionLabel === "Bebidas" || item.sectionLabel === "Vinos"
-  );
+  const hasDrink = items.some((item) => item.sectionId === "drinks");
   const hasClosedItems = items.some((item) => !isItemOpen(item, now));
   const isCurrentSectionOpen =
-    activeSection !== null && isSectionIdOpen(activeSection, now);
+    activeSection !== null &&
+    isSectionIdOpen(activeSection, now, activeSubTab);
   const canSendOrder =
     items.length > 0 &&
     !hasClosedItems &&
@@ -266,7 +264,7 @@ export function OrderDrawer({
 
   return (
     <>
-      {/* Floating Bottom Order Bar: hidden on Home when empty; always visible inside menus */}
+      {/* Floating Bottom Order Bar */}
       {showFloatingBar && (
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-4 pt-2 sm:px-6">
           <div className="mx-auto flex max-w-3xl justify-end">
@@ -309,6 +307,9 @@ export function OrderDrawer({
       {/* Order Drawer / Bottom Sheet */}
       {isOpen && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.order.drawerTitle}
           className="fixed inset-0 z-50 flex items-end justify-center bg-neutral-950/45 backdrop-blur-xs sm:items-center sm:p-4"
           onClick={onClose}
         >
@@ -322,7 +323,7 @@ export function OrderDrawer({
                 <p
                   className={`font-display text-[10px] font-bold uppercase tracking-[0.22em] ${theme.accentText}`}
                 >
-                  Hotel BoaBoa · Bacalar
+                  VerdeAzzul · Hotel BoaBoa · Bacalar
                 </p>
                 <h2 className="mt-0.5 font-display text-lg font-extrabold text-neutral-950">
                   {t.order.drawerTitle}
@@ -515,10 +516,11 @@ export function OrderDrawer({
                         key={id}
                         type="button"
                         onClick={() => onSpotChange(id)}
-                        className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${active
-                          ? `${theme.chipActive} shadow-xs`
-                          : "border-neutral-200 bg-white text-neutral-700 hover:border-neutral-300 hover:bg-neutral-50"
-                          }`}
+                        className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${
+                          active
+                            ? `${theme.chipActive} shadow-xs`
+                            : "border-neutral-200 bg-white text-neutral-700 hover:border-neutral-300 hover:bg-neutral-50"
+                        }`}
                       >
                         {t.order.spots[id]}
                       </button>
@@ -566,7 +568,7 @@ export function OrderDrawer({
                       <input
                         type="text"
                         required
-                        value={effectiveRoom}
+                        value={roomNumber}
                         onChange={(e) => setRoomNumber(e.target.value)}
                         placeholder={t.order.roomPlaceholder}
                         className={`w-full rounded-2xl border border-neutral-200 bg-white px-3.5 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none ${theme.ringFocus}`}
@@ -649,6 +651,7 @@ export function OrderDrawer({
                   {t.cartClosedWarning}
                 </p>
               ) : (
+                items.length > 0 &&
                 !canSendOrder && (
                   <p className="mb-2 text-center text-[11px] font-medium text-amber-700">
                     {t.order.selectSpotHint}

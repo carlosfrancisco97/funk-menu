@@ -7,17 +7,52 @@ import {
   isValidLocale,
   type Locale,
 } from "@/i18n/config";
-import type { CartItem, HotelSpotId, SectionId } from "@/types/menu";
+import {
+  getDefaultVerdeAzzulSubTab,
+  isVerdeAzzulSubTab,
+} from "@/data/sections";
+import type {
+  CartItem,
+  HotelSpotId,
+  SectionId,
+  VerdeAzzulSubTab,
+} from "@/types/menu";
 import { HomeLanding } from "./HomeLanding";
 import { SectionView } from "./SectionView";
 import { OrderDrawer } from "./OrderDrawer";
 
-const STORAGE_KEY = "funk-menu-locale";
-const CART_STORAGE_KEY = "funk-menu-cart";
-const VALID_SECTIONS: SectionId[] = ["funk", "verde-azzul", "pizzas", "drinks"];
+const STORAGE_KEY = "verde-azzul-menu-locale";
+const LEGACY_LOCALE_KEY = "funk-menu-locale";
+const CART_STORAGE_KEY = "verde-azzul-menu-cart";
+const VALID_SECTIONS: SectionId[] = ["verde-azzul", "drinks"];
 
-function isValidSection(value: string | null): value is SectionId {
-  return Boolean(value && VALID_SECTIONS.includes(value as SectionId));
+function resolveSectionFromParams(
+  params: URLSearchParams,
+  now: Date
+): { section: SectionId | null; subTab?: VerdeAzzulSubTab } {
+  const rawSection = params.get("section");
+  const rawTab = params.get("tab") ?? undefined;
+
+  if (rawSection === "drinks") {
+    return { section: "drinks" };
+  }
+  if (rawSection === "verde-azzul") {
+    return {
+      section: "verde-azzul",
+      subTab: isVerdeAzzulSubTab(rawTab) ? rawTab : undefined,
+    };
+  }
+  // Backwards compatibility for legacy QR codes pointing to ?section=funk or ?section=pizzas
+  if (rawSection === "pizzas") {
+    return { section: "verde-azzul", subTab: "pizzas" };
+  }
+  if (rawSection === "funk") {
+    return {
+      section: "verde-azzul",
+      subTab: getDefaultVerdeAzzulSubTab(now),
+    };
+  }
+  return { section: null };
 }
 
 function parseSpotParam(value: string | null): {
@@ -50,6 +85,12 @@ function parseSpotParam(value: string | null): {
 export function MenuApp() {
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
   const [activeSection, setActiveSection] = useState<SectionId | null>(null);
+  const [requestedSubTab, setRequestedSubTab] = useState<
+    VerdeAzzulSubTab | undefined
+  >(undefined);
+  const [activeSubTab, setActiveSubTab] = useState<string | undefined>(
+    undefined
+  );
   const [now, setNow] = useState<Date | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -57,13 +98,17 @@ export function MenuApp() {
   const [spotDetail, setSpotDetail] = useState("");
 
   useEffect(() => {
-    setNow(new Date());
+    const initialNow = new Date();
+    setNow(initialNow);
+
     const params = new URLSearchParams(window.location.search);
     const paramLang = params.get("lang");
     if (isValidLocale(paramLang)) {
       setLocale(paramLang);
     } else {
-      const stored = window.localStorage.getItem(STORAGE_KEY);
+      const stored =
+        window.localStorage.getItem(STORAGE_KEY) ??
+        window.localStorage.getItem(LEGACY_LOCALE_KEY);
       if (isValidLocale(stored)) {
         setLocale(stored);
       } else {
@@ -71,9 +116,10 @@ export function MenuApp() {
       }
     }
 
-    const paramSection = params.get("section");
-    if (isValidSection(paramSection)) {
-      setActiveSection(paramSection);
+    const resolved = resolveSectionFromParams(params, initialNow);
+    if (resolved.section) {
+      setActiveSection(resolved.section);
+      setRequestedSubTab(resolved.subTab);
     }
 
     const parsedSpot = parseSpotParam(params.get("spot"));
@@ -86,7 +132,15 @@ export function MenuApp() {
       const savedCart = window.sessionStorage.getItem(CART_STORAGE_KEY);
       if (savedCart) {
         const parsed = JSON.parse(savedCart);
-        if (Array.isArray(parsed)) setCart(parsed);
+        if (Array.isArray(parsed)) {
+          setCart(
+            parsed.filter(
+              (item): item is CartItem =>
+                Boolean(item) &&
+                VALID_SECTIONS.includes(item.sectionId as SectionId)
+            )
+          );
+        }
       }
     } catch {
       // Ignore storage errors
@@ -94,8 +148,9 @@ export function MenuApp() {
 
     const handlePopState = () => {
       const p = new URLSearchParams(window.location.search);
-      const sec = p.get("section");
-      setActiveSection(isValidSection(sec) ? sec : null);
+      const next = resolveSectionFromParams(p, new Date());
+      setActiveSection(next.section);
+      setRequestedSubTab(next.subTab);
     };
 
     window.addEventListener("popstate", handlePopState);
@@ -165,18 +220,30 @@ export function MenuApp() {
     window.history.replaceState({}, "", url.toString());
   };
 
-  const handleSelectSection = (section: SectionId) => {
+  const handleSelectSection = (
+    section: SectionId,
+    subTab?: VerdeAzzulSubTab
+  ) => {
     setActiveSection(section);
+    setRequestedSubTab(section === "verde-azzul" ? subTab : undefined);
     const url = new URL(window.location.href);
     url.searchParams.set("section", section);
+    if (section === "verde-azzul" && subTab) {
+      url.searchParams.set("tab", subTab);
+    } else {
+      url.searchParams.delete("tab");
+    }
     window.history.pushState({}, "", url.toString());
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleBackHome = () => {
     setActiveSection(null);
+    setRequestedSubTab(undefined);
+    setActiveSubTab(undefined);
     const url = new URL(window.location.href);
     url.searchParams.delete("section");
+    url.searchParams.delete("tab");
     window.history.pushState({}, "", url.toString());
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -186,10 +253,12 @@ export function MenuApp() {
       {activeSection ? (
         <SectionView
           sectionId={activeSection}
+          initialVerdeAzzulTab={requestedSubTab}
           locale={locale}
           onLocaleChange={handleLocaleChange}
           onSelectSection={handleSelectSection}
           onBackHome={handleBackHome}
+          onActiveSubTabChange={setActiveSubTab}
           now={now}
           cart={cart}
           onAddToCart={handleAddToCart}
@@ -208,6 +277,7 @@ export function MenuApp() {
       <OrderDrawer
         locale={locale}
         activeSection={activeSection}
+        activeSubTab={activeSubTab}
         now={now}
         items={cart}
         isOpen={drawerOpen}

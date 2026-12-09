@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Minus, Plus, Sparkles, X } from "lucide-react";
 import { LOCALES, type Locale, type LocalizedText } from "@/i18n/config";
 import { UI_STRINGS } from "@/i18n/ui";
@@ -69,6 +69,19 @@ export function ItemCustomizerModal({
   const [selectedExtras, setSelectedExtras] = useState<string[]>([]);
   const [note, setNote] = useState("");
   const [quantity, setQuantity] = useState(1);
+
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [onClose]);
 
   const exactTotalSelected =
     choiceConfig?.mode === "exact-count"

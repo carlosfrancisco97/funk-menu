@@ -7,6 +7,10 @@ export interface UIStrings {
   hotelNote: string;
   servingNow: string;
   closedNow: string;
+  comingSoon: string;
+  comingSoonSubtitle: string;
+  comingSoonMessage: string;
+  exploreOtherMenus: string;
   ordersAvailableNotice: (schedule: string) => string;
   cartClosedWarning: string;
   exploreMenu: string;
@@ -20,6 +24,7 @@ export interface UIStrings {
   allergensNote: string;
   languageLabel: string;
   close: string;
+  viewPhoto: string;
   extrasLabel: string;
   optionsLabel: string;
   glassLabel: string;
@@ -28,6 +33,7 @@ export interface UIStrings {
   organicLabel: string;
   wineQuote: string;
   wineSubtitle: string;
+  foodQuote: string;
   byGustavo: string;
   woodFireSubtitle: string;
   tags: {
@@ -48,15 +54,10 @@ export interface UIStrings {
     house: string;
   };
   subTabs: {
-    funkAm: string;
-    funkPm: string;
-    funkDesserts: string;
-    vaAll: string;
-    vaFood: string;
+    vaBreakfast: string;
+    vaKitchen: string;
+    vaPizzas: string;
     vaDesserts: string;
-    pizzaAll: string;
-    pizzas: string;
-    panuozzos: string;
     drinksWines: string;
     drinksCocktails: string;
     drinksFresh: string;
@@ -120,6 +121,11 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     hotelNote: "Puedes disfrutar nuestro menú en cualquier lugar del hotel.",
     servingNow: "Disponible ahora",
     closedNow: "Fuera de horario",
+    comingSoon: "Próximamente",
+    comingSoonSubtitle: "Aún no disponible",
+    comingSoonMessage:
+      "Este menú aún no está disponible. Muy pronto podrás descubrir nuestra cocina de autor aquí.",
+    exploreOtherMenus: "Explorar otras cartas",
     ordersAvailableNotice: (s) => `Pedidos disponibles en horario de ${s}`,
     cartClosedWarning:
       "Hay productos fuera de horario en tu pedido. Elimínalos para poder enviarlo.",
@@ -135,6 +141,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       "Si tienes alguna alergia o restricción alimentaria, por favor infórmalo a tu mesero.",
     languageLabel: "Idioma",
     close: "Cerrar",
+    viewPhoto: "Ver foto",
     extrasLabel: "Adicionales",
     optionsLabel: "A elegir",
     glassLabel: "Copa",
@@ -143,8 +150,9 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     organicLabel: "Orgánico",
     wineQuote: "Para beber con todos los sentidos.",
     wineSubtitle: "Descubre nuestra carta de vinos",
+    foodQuote: "Para comer con todos los sentidos.",
     byGustavo: "Por Gustavo Ardila · 2026 Bacalar",
-    woodFireSubtitle: "Horno de leña artesanal · Resto Club",
+    woodFireSubtitle: "Horno de leña artesanal · VerdeAzzul",
     tags: {
       signature: "De la casa",
       vegetarian: "Vegetariano",
@@ -163,15 +171,10 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       house: "De la Casa",
     },
     subTabs: {
-      funkAm: "AM · Mañana",
-      funkPm: "PM · Tarde",
-      funkDesserts: "Postres",
-      vaAll: "Carta Completa",
-      vaFood: "Cocina",
+      vaBreakfast: "Desayunos",
+      vaKitchen: "Comida y Cena",
+      vaPizzas: "Pizzas",
       vaDesserts: "Postres",
-      pizzaAll: "Todo",
-      pizzas: "Pizzas",
-      panuozzos: "Panuozzos",
       drinksWines: "Vinos",
       drinksCocktails: "Coctelería",
       drinksFresh: "Café, Jugos & Cerveza",
@@ -234,6 +237,11 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     hotelNote: "You can enjoy our menu anywhere in the hotel.",
     servingNow: "Serving now",
     closedNow: "Closed now",
+    comingSoon: "Coming soon",
+    comingSoonSubtitle: "Not available yet",
+    comingSoonMessage:
+      "This menu is not available yet. You'll be able to explore our signature cuisine here very soon.",
+    exploreOtherMenus: "Explore other menus",
     ordersAvailableNotice: (s) => `Ordering available from ${s}`,
     cartClosedWarning:
       "Your order contains items from a menu that is currently closed. Remove them to continue.",
@@ -249,6 +257,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       "Please inform your server of any food allergies or dietary restrictions.",
     languageLabel: "Language",
     close: "Close",
+    viewPhoto: "View photo",
     extrasLabel: "Add-ons",
     optionsLabel: "Choice of",
     glassLabel: "Glass",
@@ -257,8 +266,9 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     organicLabel: "Organic",
     wineQuote: "A pour to savor with all your senses.",
     wineSubtitle: "Discover our wine list",
+    foodQuote: "An experience to savor with all your senses.",
     byGustavo: "By Gustavo Ardila · 2026 Bacalar",
-    woodFireSubtitle: "Artisanal wood-fired oven · Resto Club",
+    woodFireSubtitle: "Artisanal wood-fired oven · VerdeAzzul",
     tags: {
       signature: "Signature",
       vegetarian: "Vegetarian",
@@ -277,15 +287,10 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       house: "House Wines",
     },
     subTabs: {
-      funkAm: "AM · Morning",
-      funkPm: "PM · Afternoon",
-      funkDesserts: "Desserts",
-      vaAll: "Full Menu",
-      vaFood: "Kitchen",
+      vaBreakfast: "Breakfast",
+      vaKitchen: "Lunch & Dinner",
+      vaPizzas: "Pizzas",
       vaDesserts: "Desserts",
-      pizzaAll: "All",
-      pizzas: "Pizzas",
-      panuozzos: "Panuozzos",
       drinksWines: "Wine List",
       drinksCocktails: "Cocktails",
       drinksFresh: "Coffee, Smoothies & Beer",
@@ -348,6 +353,11 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     hotelNote: "Vous pouvez profiter de notre menu partout dans l'hôtel.",
     servingNow: "Disponible maintenant",
     closedNow: "Fermé actuellement",
+    comingSoon: "Bientôt disponible",
+    comingSoonSubtitle: "Pas encore disponible",
+    comingSoonMessage:
+      "Ce menu n'est pas encore disponible. Vous pourrez très bientôt découvrir notre cuisine d'auteur ici.",
+    exploreOtherMenus: "Découvrir nos autres cartes",
     ordersAvailableNotice: (s) => `Commandes disponibles de ${s}`,
     cartClosedWarning:
       "Votre commande contient des articles hors horaires. Supprimez-les pour envoyer.",
@@ -363,6 +373,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       "Veuillez informer votre serveur de toute allergie ou restriction alimentaire.",
     languageLabel: "Langue",
     close: "Fermer",
+    viewPhoto: "Voir la photo",
     extrasLabel: "Suppléments",
     optionsLabel: "Au choix",
     glassLabel: "Verre",
@@ -371,8 +382,9 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     organicLabel: "Biologique",
     wineQuote: "À savourer avec tous vos sens.",
     wineSubtitle: "Découvrez notre carte des vins",
+    foodQuote: "Pour savourer avec tous vos sens.",
     byGustavo: "Par Gustavo Ardila · 2026 Bacalar",
-    woodFireSubtitle: "Four à bois artisanal · Resto Club",
+    woodFireSubtitle: "Four à bois artisanal · VerdeAzzul",
     tags: {
       signature: "Signature",
       vegetarian: "Végétarien",
@@ -391,15 +403,10 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       house: "Vins Maison",
     },
     subTabs: {
-      funkAm: "AM · Matin",
-      funkPm: "PM · Après-midi",
-      funkDesserts: "Desserts",
-      vaAll: "Carte Complète",
-      vaFood: "Cuisine",
+      vaBreakfast: "Petit-déjeuner",
+      vaKitchen: "Déjeuner & Dîner",
+      vaPizzas: "Pizzas",
       vaDesserts: "Desserts",
-      pizzaAll: "Tout",
-      pizzas: "Pizzas",
-      panuozzos: "Panuozzos",
       drinksWines: "Vins",
       drinksCocktails: "Cocktails",
       drinksFresh: "Café, Jus & Bières",
@@ -462,6 +469,11 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     hotelNote: "Du kannst unsere Speisekarte überall im Hotel genießen.",
     servingNow: "Jetzt geöffnet",
     closedNow: "Derzeit geschlossen",
+    comingSoon: "Demnächst",
+    comingSoonSubtitle: "Noch nicht verfügbar",
+    comingSoonMessage:
+      "Diese Karte ist noch nicht verfügbar. Schon bald kannst du hier unsere Autorenküche entdecken.",
+    exploreOtherMenus: "Andere Karten entdecken",
     ordersAvailableNotice: (s) => `Bestellungen möglich von ${s}`,
     cartClosedWarning:
       "Deine Bestellung enthält Artikel außerhalb der Öffnungszeiten. Bitte entferne sie.",
@@ -477,6 +489,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       "Bitte informiere unser Team über Allergien oder Unverträglichkeiten.",
     languageLabel: "Sprache",
     close: "Schließen",
+    viewPhoto: "Foto ansehen",
     extrasLabel: "Extras",
     optionsLabel: "Zur Auswahl",
     glassLabel: "Glas",
@@ -485,8 +498,9 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     organicLabel: "Bio",
     wineQuote: "Ein Genuss für alle Sinne.",
     wineSubtitle: "Entdecke unsere Weinkarte",
+    foodQuote: "Ein Erlebnis für alle Sinne.",
     byGustavo: "Von Gustavo Ardila · 2026 Bacalar",
-    woodFireSubtitle: "Handwerklicher Holzofen · Resto Club",
+    woodFireSubtitle: "Handwerklicher Holzofen · VerdeAzzul",
     tags: {
       signature: "Empfehlung",
       vegetarian: "Vegetarisch",
@@ -505,15 +519,10 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       house: "Hausweine",
     },
     subTabs: {
-      funkAm: "AM · Vormittag",
-      funkPm: "PM · Nachmittag",
-      funkDesserts: "Desserts",
-      vaAll: "Gesamte Karte",
-      vaFood: "Küche",
+      vaBreakfast: "Frühstück",
+      vaKitchen: "Mittag & Abend",
+      vaPizzas: "Pizzas",
       vaDesserts: "Desserts",
-      pizzaAll: "Alle",
-      pizzas: "Pizzas",
-      panuozzos: "Panuozzos",
       drinksWines: "Weine",
       drinksCocktails: "Cocktails",
       drinksFresh: "Kaffee, Säfte & Bier",
@@ -576,6 +585,11 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     hotelNote: "Você pode aproveitar nosso cardápio em qualquer lugar do hotel.",
     servingNow: "Disponível agora",
     closedNow: "Fora do horário",
+    comingSoon: "Em breve",
+    comingSoonSubtitle: "Ainda não disponível",
+    comingSoonMessage:
+      "Este cardápio ainda não está disponível. Muito em breve você poderá descobrir nossa cozinha autoral por aqui.",
+    exploreOtherMenus: "Explorar outros cardápios",
     ordersAvailableNotice: (s) => `Pedidos disponíveis das ${s}`,
     cartClosedWarning:
       "Há itens fora do horário no seu pedido. Remova-os para continuar.",
@@ -591,6 +605,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       "Informe seu garçom sobre qualquer alergia ou restrição alimentar.",
     languageLabel: "Idioma",
     close: "Fechar",
+    viewPhoto: "Ver foto",
     extrasLabel: "Adicionais",
     optionsLabel: "À escolha",
     glassLabel: "Taça",
@@ -599,8 +614,9 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     organicLabel: "Orgânico",
     wineQuote: "Para saborear com todos os sentidos.",
     wineSubtitle: "Descubra nossa carta de vinhos",
+    foodQuote: "Para saborear com todos os sentidos.",
     byGustavo: "Por Gustavo Ardila · 2026 Bacalar",
-    woodFireSubtitle: "Forno a lenha artesanal · Resto Club",
+    woodFireSubtitle: "Forno a lenha artesanal · VerdeAzzul",
     tags: {
       signature: "Da casa",
       vegetarian: "Vegetariano",
@@ -619,15 +635,10 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       house: "Da Casa",
     },
     subTabs: {
-      funkAm: "AM · Manhã",
-      funkPm: "PM · Tarde",
-      funkDesserts: "Sobremesas",
-      vaAll: "Cardápio Completo",
-      vaFood: "Cozinha",
+      vaBreakfast: "Café da Manhã",
+      vaKitchen: "Almoço & Jantar",
+      vaPizzas: "Pizzas",
       vaDesserts: "Sobremesas",
-      pizzaAll: "Tudo",
-      pizzas: "Pizzas",
-      panuozzos: "Panuozzos",
       drinksWines: "Vinhos",
       drinksCocktails: "Coquetelaria",
       drinksFresh: "Café, Sucos & Cervejas",
@@ -690,6 +701,11 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     hotelNote: "Puoi gustare il nostro menu ovunque nell'hotel.",
     servingNow: "Disponibile ora",
     closedNow: "Fuori orario",
+    comingSoon: "Prossimamente",
+    comingSoonSubtitle: "Non ancora disponibile",
+    comingSoonMessage:
+      "Questo menu non è ancora disponibile. Molto presto potrai scoprire la nostra cucina d'autore qui.",
+    exploreOtherMenus: "Esplora gli altri menu",
     ordersAvailableNotice: (s) => `Ordini disponibili dalle ${s}`,
     cartClosedWarning:
       "Il tuo ordine contiene articoli fuori orario. Rimuovili per inviare.",
@@ -705,6 +721,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       "Ti preghiamo di informare il personale in caso di allergie o intolleranze.",
     languageLabel: "Lingua",
     close: "Chiudi",
+    viewPhoto: "Vedi foto",
     extrasLabel: "Extra",
     optionsLabel: "A scelta",
     glassLabel: "Calice",
@@ -713,8 +730,9 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     organicLabel: "Biologico",
     wineQuote: "Un calice da assaporare con tutti i sensi.",
     wineSubtitle: "Scopri la nostra carta dei vini",
+    foodQuote: "Un'esperienza da gustare con tutti i sensi.",
     byGustavo: "Di Gustavo Ardila · 2026 Bacalar",
-    woodFireSubtitle: "Forno a legna artigianale · Resto Club",
+    woodFireSubtitle: "Forno a legna artigianale · VerdeAzzul",
     tags: {
       signature: "Della casa",
       vegetarian: "Vegetariano",
@@ -733,15 +751,10 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       house: "Della Casa",
     },
     subTabs: {
-      funkAm: "AM · Mattina",
-      funkPm: "PM · Pomeriggio",
-      funkDesserts: "Dolci",
-      vaAll: "Menu Completo",
-      vaFood: "Cucina",
+      vaBreakfast: "Colazione",
+      vaKitchen: "Pranzo & Cena",
+      vaPizzas: "Pizze",
       vaDesserts: "Dolci",
-      pizzaAll: "Tutto",
-      pizzas: "Pizze",
-      panuozzos: "Panuozzi",
       drinksWines: "Vini",
       drinksCocktails: "Cocktail",
       drinksFresh: "Caffè, Succhi & Birre",

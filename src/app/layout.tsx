@@ -22,9 +22,9 @@ const caveat = Caveat({
 });
 
 export const metadata: Metadata = {
-  title: "FUNK × VERDE AZZUL · Bacalar — Menú Digital",
+  title: "VERDE AZZUL · Bacalar — Menú Digital",
   description:
-    "Menú digital de FUNK Resto-Club, VerdeAzzul, Wood Fire Funky Oven y Carta de Vinos en Hotel BoaBoa, Bacalar. Disponible en ES, EN, FR, DE, PT e IT.",
+    "Menú digital de VerdeAzzul en Hotel BoaBoa, Bacalar: desayunos, cocina de autor, pizzas al horno de leña, postres, carta de vinos y bebidas. Disponible en ES, EN, FR, DE, PT e IT.",
 };
 
 export default function RootLayout({

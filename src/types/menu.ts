@@ -1,6 +1,10 @@
 import type { LocalizedText } from "@/i18n/config";
 
-export type SectionId = "funk" | "verde-azzul" | "pizzas" | "drinks";
+export type SectionId = "verde-azzul" | "drinks";
+
+export type VerdeAzzulSubTab = "breakfast" | "kitchen" | "pizzas" | "desserts";
+
+export type DrinksSubTab = "wines" | "cocktails" | "fresh";
 
 export type DietaryTag =
   | "signature"
@@ -85,6 +89,7 @@ export interface SectionConfig {
   openHour: number;
   closeHour: number;
   allDay?: boolean;
+  comingSoon?: boolean;
 }
 
 export type HotelSpotId = "pier" | "pool" | "lagoon" | "room" | "daypass" | "other";
