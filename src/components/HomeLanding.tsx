@@ -123,15 +123,15 @@ export function HomeLanding({
               onClick={() => onSelectSection("verde-azzul")}
               className="flex flex-1 flex-col text-left"
             >
-              {/* Slow Sunset Signature Dish Cover */}
-              <div className="relative h-48 w-full overflow-hidden bg-neutral-950 sm:h-52">
+              {/* Authentic VerdeAzzul Cover Artwork */}
+              <div className="relative h-48 w-full overflow-hidden sm:h-52">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/menu/va-slow-sunset.jpg"
-                  alt="Slow Sunset — VERDE AZZUL"
-                  className="h-full w-full object-cover object-[50%_54%] transition duration-700 group-hover:scale-105"
+                  src="/images/brand/verde-azzul-cover.jpg"
+                  alt="VERDE AZZUL"
+                  className="h-full w-full object-cover object-center transition duration-700 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-white/45 via-transparent to-transparent" />
               </div>
 
               <div className="flex flex-1 flex-col justify-between p-5 pt-4 sm:p-6 sm:pt-4">

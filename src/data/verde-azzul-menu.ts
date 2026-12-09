@@ -368,28 +368,6 @@ export const VERDE_AZZUL_MENU_GROUPS: MenuGroup[] = [
         tags: ["signature"],
       },
       {
-        id: "va-slow-sunset",
-        name: {
-          es: "Slow Sunset",
-          en: "Slow Sunset",
-          fr: "Slow Sunset",
-          de: "Slow Sunset",
-          pt: "Slow Sunset",
-          it: "Slow Sunset",
-        },
-        description: {
-          es: "Costilla de res, chimichurri, remolacha, zanahoria, coliflor y tomate.",
-          en: "Beef ribs, chimichurri, beetroot, carrot, cauliflower, and tomato.",
-          fr: "Côtes de bœuf, chimichurri, betterave, carotte, chou-fleur et tomate.",
-          de: "Rinderrippchen, Chimichurri, Rote Bete, Karotte, Blumenkohl und Tomate.",
-          pt: "Costela bovina, chimichurri, beterraba, cenoura, couve-flor e tomate.",
-          it: "Costine di manzo, chimichurri, barbabietola, carota, cavolfiore e pomodoro.",
-        },
-        price: 420,
-        image: "/images/menu/va-slow-sunset.jpg",
-        tags: ["signature", "glutenFree"],
-      },
-      {
         id: "va-pesca-cabrito",
         name: {
           es: "Pesca al Cabrito",
