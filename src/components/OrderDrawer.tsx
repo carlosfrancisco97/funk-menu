@@ -248,8 +248,11 @@ export function OrderDrawer({
   const hasPayment = paymentMethod !== null;
   const hasDrink = items.some((item) => item.sectionId === "drinks");
   const hasClosedItems = items.some((item) => !isItemOpen(item, now));
+  const isDineInOnlyView =
+    activeSection === "verde-azzul" && activeSubTab === "kitchen";
   const isCurrentSectionOpen =
     activeSection !== null &&
+    !isDineInOnlyView &&
     isSectionIdOpen(activeSection, now, activeSubTab);
   const canSendOrder =
     items.length > 0 &&

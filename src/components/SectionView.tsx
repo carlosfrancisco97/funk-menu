@@ -10,6 +10,7 @@ import {
   Minus,
   PencilLine,
   Plus,
+  UtensilsCrossed,
 } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import { UI_STRINGS } from "@/i18n/ui";
@@ -223,6 +224,9 @@ export function SectionView({
     sectionId === "verde-azzul"
       ? isSectionIdOpen("verde-azzul", now, vaTab)
       : isSectionOpenNow(sectionConfig, now);
+
+  const isDineInOnly = sectionId === "verde-azzul" && vaTab === "kitchen";
+  const canOrder = isOpen && !isDineInOnly;
 
   const activeScheduleLabel =
     sectionId === "verde-azzul"
@@ -596,6 +600,21 @@ export function SectionView({
 
       {/* MENU CONTENT */}
       <main className="mx-auto max-w-3xl px-4 pb-28 pt-6 sm:px-6">
+        {/* Restaurant-only notice for Cocina VerdeAzzul (signature cuisine not suited for pier/lagoon delivery) */}
+        {isDineInOnly && (
+          <div className="mb-6 flex items-start gap-3 rounded-2xl border border-[#3F7D58]/25 bg-[#3F7D58]/[0.06] px-4 py-3.5 text-xs text-neutral-700">
+            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#3F7D58]/15 text-[#3F7D58]">
+              <UtensilsCrossed className="h-3.5 w-3.5" />
+            </span>
+            <div className="space-y-0.5 leading-relaxed">
+              <p className="font-display text-xs font-bold uppercase tracking-[0.12em] text-[#3F7D58]">
+                {t.restaurantOnlyTitle}
+              </p>
+              <p className="text-neutral-600">{t.restaurantOnlyNotice}</p>
+            </div>
+          </div>
+        )}
+
         {/* Out-of-hours banner: guests can browse freely, ordering opens on schedule */}
         {now !== null && !isOpen && (
           <div className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-amber-200/90 bg-amber-50/70 px-4 py-3 text-xs text-amber-900">
@@ -801,8 +820,8 @@ export function SectionView({
                             )}
                           </div>
 
-                          {/* Quick Order Action — only enabled during sub-tab opening hours */}
-                          {isOpen && typeof effectivePrice === "number" && (
+                          {/* Quick Order Action — only enabled during sub-tab opening hours and for deliverable menus */}
+                          {canOrder && typeof effectivePrice === "number" && (
                             <div className="mt-3.5 flex items-center justify-end gap-1.5 pt-1">
                               {hasConfigurator ? (
                                 <button
@@ -918,7 +937,7 @@ export function SectionView({
       </main>
 
       {/* Item Customizer Sheet (Choices, Extras, Per-Item Note) */}
-      {isOpen && customizingTarget && (
+      {canOrder && customizingTarget && (
         <ItemCustomizerModal
           item={customizingTarget.item}
           sectionId={sectionId}
@@ -942,7 +961,8 @@ export function SectionView({
           accent={photoTarget.accent}
           sectionBadge={photoTarget.sectionBadge}
           hasConfigurator={photoTarget.hasConfigurator}
-          isOpen={isOpen}
+          isOpen={canOrder}
+          dineInOnly={isDineInOnly}
           locale={locale}
           cart={cart}
           onClose={() => setPhotoTarget(null)}

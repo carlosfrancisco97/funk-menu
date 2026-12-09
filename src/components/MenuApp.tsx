@@ -137,7 +137,8 @@ export function MenuApp() {
             parsed.filter(
               (item): item is CartItem =>
                 Boolean(item) &&
-                VALID_SECTIONS.includes(item.sectionId as SectionId)
+                VALID_SECTIONS.includes(item.sectionId as SectionId) &&
+                !(item.sectionId === "verde-azzul" && item.subTab === "kitchen")
             )
           );
         }

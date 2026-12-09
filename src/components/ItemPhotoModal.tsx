@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Minus, PencilLine, Plus, Sparkles, X } from "lucide-react";
+import { Minus, PencilLine, Plus, Sparkles, UtensilsCrossed, X } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import { UI_STRINGS } from "@/i18n/ui";
 import type { AccentTone, CartItem, MenuItem, SectionId } from "@/types/menu";
@@ -54,6 +54,7 @@ interface ItemPhotoModalProps {
   sectionBadge: string;
   hasConfigurator: boolean;
   isOpen: boolean;
+  dineInOnly?: boolean;
   locale: Locale;
   cart: CartItem[];
   onClose: () => void;
@@ -73,6 +74,7 @@ export function ItemPhotoModal({
   sectionBadge,
   hasConfigurator,
   isOpen,
+  dineInOnly,
   locale,
   cart,
   onClose,
@@ -303,6 +305,13 @@ export function ItemPhotoModal({
             <p className="mt-2 text-sm leading-relaxed text-neutral-600">
               {item.description[locale]}
             </p>
+          )}
+
+          {dineInOnly && (
+            <div className="mt-4 inline-flex items-center gap-1.5 self-start rounded-full border border-[#3F7D58]/25 bg-[#3F7D58]/[0.08] px-3 py-1.5 text-[11px] font-semibold text-[#3F7D58]">
+              <UtensilsCrossed className="h-3.5 w-3.5" />
+              <span>{t.restaurantOnlyBadge}</span>
+            </div>
           )}
 
           {isOpen && typeof effectivePrice === "number" && (

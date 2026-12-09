@@ -13,6 +13,9 @@ export interface UIStrings {
   exploreOtherMenus: string;
   ordersAvailableNotice: (schedule: string) => string;
   cartClosedWarning: string;
+  restaurantOnlyBadge: string;
+  restaurantOnlyTitle: string;
+  restaurantOnlyNotice: string;
   exploreMenu: string;
   backHome: string;
   searchPlaceholder: string;
@@ -129,6 +132,10 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     ordersAvailableNotice: (s) => `Pedidos disponibles en horario de ${s}`,
     cartClosedWarning:
       "Hay productos fuera de horario en tu pedido. Elimínalos para poder enviarlo.",
+    restaurantOnlyBadge: "Solo en restaurante",
+    restaurantOnlyTitle: "Servicio exclusivo en restaurante",
+    restaurantOnlyNotice:
+      "Nuestra cocina de autor está pensada para disfrutarse recién salida de cocina, cuidando su temperatura y emplatado. Por ello estos platillos se sirven únicamente en mesa dentro del restaurante VerdeAzzul (sin entrega en muelle, laguna o alberca).",
     exploreMenu: "Ver menú",
     backHome: "Inicio",
     searchPlaceholder: "Buscar platillos, ingredientes, vinos...",
@@ -245,6 +252,10 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     ordersAvailableNotice: (s) => `Ordering available from ${s}`,
     cartClosedWarning:
       "Your order contains items from a menu that is currently closed. Remove them to continue.",
+    restaurantOnlyBadge: "Dine-in only",
+    restaurantOnlyTitle: "Restaurant dine-in exclusive",
+    restaurantOnlyNotice:
+      "Our signature cuisine is crafted to be enjoyed straight from the kitchen at its ideal temperature and plating. For this reason, these dishes are served exclusively at the table in Restaurant VerdeAzzul (not available for pier, lagoon, or pool delivery).",
     exploreMenu: "Explore menu",
     backHome: "Home",
     searchPlaceholder: "Search dishes, ingredients, wines...",
@@ -361,6 +372,10 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     ordersAvailableNotice: (s) => `Commandes disponibles de ${s}`,
     cartClosedWarning:
       "Votre commande contient des articles hors horaires. Supprimez-les pour envoyer.",
+    restaurantOnlyBadge: "Sur place uniquement",
+    restaurantOnlyTitle: "Exclusivement au restaurant",
+    restaurantOnlyNotice:
+      "Notre cuisine d'auteur est conçue pour être dégustée dès sa sortie de cuisine, dans le respect de sa température et de son dressage. Ces plats sont donc servis uniquement à table au restaurant VerdeAzzul (non disponibles pour livraison au ponton, à la lagune ou à la piscine).",
     exploreMenu: "Voir la carte",
     backHome: "Accueil",
     searchPlaceholder: "Rechercher plats, ingrédients, vins...",
@@ -477,6 +492,10 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     ordersAvailableNotice: (s) => `Bestellungen möglich von ${s}`,
     cartClosedWarning:
       "Deine Bestellung enthält Artikel außerhalb der Öffnungszeiten. Bitte entferne sie.",
+    restaurantOnlyBadge: "Nur im Restaurant",
+    restaurantOnlyTitle: "Exklusiv im Restaurant",
+    restaurantOnlyNotice:
+      "Unsere Autorenküche ist darauf ausgelegt, frisch aus der Küche bei idealer Temperatur und Anrichtung genossen zu werden. Daher werden diese Gerichte ausschließlich am Tisch im Restaurant VerdeAzzul serviert (keine Lieferung an Steg, Lagune oder Pool).",
     exploreMenu: "Menü ansehen",
     backHome: "Start",
     searchPlaceholder: "Gerichte, Zutaten oder Weine suchen...",
@@ -593,6 +612,10 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     ordersAvailableNotice: (s) => `Pedidos disponíveis das ${s}`,
     cartClosedWarning:
       "Há itens fora do horário no seu pedido. Remova-os para continuar.",
+    restaurantOnlyBadge: "Somente no restaurante",
+    restaurantOnlyTitle: "Exclusivo no restaurante",
+    restaurantOnlyNotice:
+      "Nossa cozinha autoral foi criada para ser apreciada recém-saída da cozinha, preservando sua temperatura e apresentação. Por isso, estes pratos são servidos exclusivamente à mesa no restaurante VerdeAzzul (sem entrega no píer, lagoa ou piscina).",
     exploreMenu: "Ver cardápio",
     backHome: "Início",
     searchPlaceholder: "Buscar pratos, ingredientes, vinhos...",
@@ -709,6 +732,10 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     ordersAvailableNotice: (s) => `Ordini disponibili dalle ${s}`,
     cartClosedWarning:
       "Il tuo ordine contiene articoli fuori orario. Rimuovili per inviare.",
+    restaurantOnlyBadge: "Solo al ristorante",
+    restaurantOnlyTitle: "Esclusivo al ristorante",
+    restaurantOnlyNotice:
+      "La nostra cucina d'autore è pensata per essere gustata appena uscita dalla cucina, preservandone temperatura e impiattamento. Per questo motivo questi piatti sono serviti esclusivamente al tavolo nel ristorante VerdeAzzul (non disponibili per consegna al molo, in laguna o in piscina).",
     exploreMenu: "Apri menu",
     backHome: "Home",
     searchPlaceholder: "Cerca piatti, ingredienti, vini...",
