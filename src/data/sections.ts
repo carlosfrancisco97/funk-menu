@@ -1,5 +1,5 @@
 import type { LocalizedText } from "@/i18n/config";
-import type { SectionConfig, VerdeAzzulSubTab } from "@/types/menu";
+import type { DrinksSubTab, SectionConfig, VerdeAzzulSubTab } from "@/types/menu";
 
 export interface SubTabSchedule {
   openHour: number;
@@ -22,6 +22,18 @@ export const VERDE_AZZUL_SUBTAB_SCHEDULES: Record<
       de: "10:00 – 14:00 Uhr",
       pt: "10:00 – 14:00",
       it: "10:00 – 14:00",
+    },
+  },
+  "funk-pm": {
+    openHour: 13,
+    closeHour: 17,
+    scheduleLabel: {
+      es: "1:00 PM – 5:00 PM",
+      en: "1:00 PM – 5:00 PM",
+      fr: "13h00 – 17h00",
+      de: "13:00 – 17:00 Uhr",
+      pt: "13:00 – 17:00",
+      it: "13:00 – 17:00",
     },
   },
   kitchen: {
@@ -136,10 +148,15 @@ export function getBacalarDecimalHour(now: Date | null): number | null {
 export function isVerdeAzzulSubTab(value?: string): value is VerdeAzzulSubTab {
   return (
     value === "breakfast" ||
+    value === "funk-pm" ||
     value === "kitchen" ||
     value === "pizzas" ||
     value === "desserts"
   );
+}
+
+export function isDrinksSubTab(value?: string): value is DrinksSubTab {
+  return value === "wines" || value === "cocktails" || value === "fresh";
 }
 
 export function getDefaultVerdeAzzulSubTab(now: Date | null): VerdeAzzulSubTab {

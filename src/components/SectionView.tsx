@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
+  ArrowUpRight,
   Check,
   ChevronDown,
   Clock,
@@ -17,19 +18,19 @@ import { UI_STRINGS } from "@/i18n/ui";
 import {
   MENU_SECTIONS,
   VERDE_AZZUL_SUBTAB_SCHEDULES,
-  getBacalarDecimalHour,
-  getDefaultVerdeAzzulSubTab,
+  isDrinksSubTab,
   isSectionIdOpen,
   isSectionOpenNow,
+  isVerdeAzzulSubTab,
 } from "@/data/sections";
 import { VERDE_AZZUL_MENU_GROUPS } from "@/data/verde-azzul-menu";
 import { DRINKS_MENU_GROUPS, WINE_LIST } from "@/data/drinks-menu";
 import type {
   AccentTone,
   CartItem,
-  DrinksSubTab,
   MenuGroup,
   MenuItem,
+  MenuSubTab,
   SectionId,
   VerdeAzzulSubTab,
   WineItem,
@@ -48,12 +49,12 @@ import {
 
 interface SectionViewProps {
   sectionId: SectionId;
-  initialVerdeAzzulTab?: VerdeAzzulSubTab;
+  activeSubTab?: MenuSubTab;
   locale: Locale;
   onLocaleChange: (next: Locale) => void;
-  onSelectSection: (section: SectionId, subTab?: VerdeAzzulSubTab) => void;
+  onSelectSection: (section: SectionId, subTab?: MenuSubTab) => void;
   onBackHome: () => void;
-  onActiveSubTabChange?: (subTab?: string) => void;
+  onSelectSubTab: (subTab: MenuSubTab) => void;
   now: Date | null;
   cart: CartItem[];
   onAddToCart: (item: Omit<CartItem, "quantity">, qty?: number) => void;
@@ -159,12 +160,12 @@ function GroupBrandIcon({
 
 export function SectionView({
   sectionId,
-  initialVerdeAzzulTab,
+  activeSubTab,
   locale,
   onLocaleChange,
   onSelectSection,
   onBackHome,
-  onActiveSubTabChange,
+  onSelectSubTab,
   now,
   cart,
   onAddToCart,
@@ -173,13 +174,11 @@ export function SectionView({
 }: SectionViewProps) {
   const t = UI_STRINGS[locale];
   const sectionConfig = MENU_SECTIONS.find((s) => s.id === sectionId)!;
+  const vaTab = isVerdeAzzulSubTab(activeSubTab) ? activeSubTab : "kitchen";
+  const drinksTab = isDrinksSubTab(activeSubTab) ? activeSubTab : "wines";
 
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const switcherRef = useRef<HTMLDivElement>(null);
-  const [vaTab, setVaTab] = useState<VerdeAzzulSubTab>(
-    initialVerdeAzzulTab ?? getDefaultVerdeAzzulSubTab(now)
-  );
-  const [drinksTab, setDrinksTab] = useState<DrinksSubTab>("wines");
   const [customizingTarget, setCustomizingTarget] = useState<{
     item: MenuItem;
     subTab?: string;
@@ -195,30 +194,6 @@ export function SectionView({
     sectionBadge: string;
     hasConfigurator: boolean;
   } | null>(null);
-
-  // Sync if parent explicitly requests a specific VerdeAzzul tab (e.g., from Home shortcut or URL ?section=pizzas)
-  useEffect(() => {
-    if (initialVerdeAzzulTab) {
-      setVaTab(initialVerdeAzzulTab);
-    }
-  }, [initialVerdeAzzulTab]);
-
-  // Auto-select Breakfast (< 2:00 PM) vs Lunch & Dinner (>= 2:00 PM) once if no explicit tab was requested
-  const didAutoSelectVaRef = useRef(Boolean(initialVerdeAzzulTab));
-  useEffect(() => {
-    if (didAutoSelectVaRef.current || initialVerdeAzzulTab) return;
-    const decimal = getBacalarDecimalHour(now);
-    if (decimal === null) return;
-    didAutoSelectVaRef.current = true;
-    setVaTab(decimal < 14 ? "breakfast" : "kitchen");
-  }, [now, initialVerdeAzzulTab]);
-
-  const currentSubTab = sectionId === "verde-azzul" ? vaTab : drinksTab;
-
-  // Report active sub-tab upward so OrderDrawer respects sub-tab opening hours
-  useEffect(() => {
-    onActiveSubTabChange?.(currentSubTab);
-  }, [currentSubTab, onActiveSubTabChange]);
 
   const isOpen =
     sectionId === "verde-azzul"
@@ -252,15 +227,6 @@ export function SectionView({
     onSelectSection(next);
   };
 
-  const handleSelectVaTab = (nextTab: VerdeAzzulSubTab) => {
-    didAutoSelectVaRef.current = true;
-    setVaTab(nextTab);
-    const url = new URL(window.location.href);
-    url.searchParams.set("section", "verde-azzul");
-    url.searchParams.set("tab", nextTab);
-    window.history.replaceState({}, "", url.toString());
-  };
-
   const activeGroups = useMemo(() => {
     if (sectionId === "verde-azzul") {
       return VERDE_AZZUL_MENU_GROUPS.filter((g) => g.subTab === vaTab);
@@ -283,6 +249,7 @@ export function SectionView({
 
   const vaTabAccentColor: Record<VerdeAzzulSubTab, string> = {
     breakfast: "text-[#0B74E8]",
+    "funk-pm": "text-[#1542D8]",
     kitchen: "text-[#3F7D58]",
     pizzas: "text-[#C4703F]",
     desserts: "text-[#C4703F]",
@@ -290,6 +257,7 @@ export function SectionView({
 
   const vaTabUnderlineBg: Record<VerdeAzzulSubTab, string> = {
     breakfast: "bg-[#0B74E8]",
+    "funk-pm": "bg-[#1542D8]",
     kitchen: "bg-[#3F7D58]",
     pizzas: "bg-[#C4703F]",
     desserts: "bg-[#C4703F]",
@@ -298,6 +266,7 @@ export function SectionView({
   const getSectionBadgeEs = (subTab: string) => {
     if (sectionId === "drinks") return "Bebidas";
     if (subTab === "breakfast") return "VerdeAzzul · Desayunos";
+    if (subTab === "funk-pm") return "FUNK pm.";
     if (subTab === "pizzas") return "VerdeAzzul · Pizzas";
     if (subTab === "desserts") return "VerdeAzzul · Postres";
     return "VerdeAzzul";
@@ -534,6 +503,7 @@ export function SectionView({
             (
               [
                 ["breakfast", t.subTabs.vaBreakfast],
+                ["funk-pm", "FUNK pm."],
                 ["kitchen", t.subTabs.vaKitchen],
                 ["pizzas", t.subTabs.vaPizzas],
                 ["desserts", t.subTabs.vaDesserts],
@@ -545,7 +515,8 @@ export function SectionView({
                 <button
                   key={key}
                   type="button"
-                  onClick={() => handleSelectVaTab(key)}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => onSelectSubTab(key)}
                   className={`relative flex shrink-0 items-center gap-1.5 py-3 font-display text-xs font-bold uppercase tracking-[0.14em] transition ${
                     active
                       ? vaTabAccentColor[key]
@@ -581,7 +552,8 @@ export function SectionView({
                 <button
                   key={key}
                   type="button"
-                  onClick={() => setDrinksTab(key)}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => onSelectSubTab(key)}
                   className={`relative shrink-0 py-3 font-display text-xs font-bold uppercase tracking-[0.14em] transition ${
                     active
                       ? "text-[#2847B8]"
@@ -626,6 +598,17 @@ export function SectionView({
               </span>
             </div>
           </div>
+        )}
+
+        {sectionId === "verde-azzul" && vaTab === "breakfast" && (
+          <button
+            type="button"
+            onClick={() => onSelectSection("drinks", "fresh")}
+            className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#0B74E8]/20 px-3.5 py-2 text-sm font-semibold text-[#0B74E8] transition hover:bg-[#0B74E8]/5"
+          >
+            {t.order.addDrinkCta}
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </button>
         )}
 
         {sectionId === "drinks" && drinksTab === "wines" ? (

@@ -48,6 +48,12 @@ export function HomeLanding({
       open: isSectionIdOpen("verde-azzul", now, "breakfast"),
     },
     {
+      key: "funk-pm",
+      label: "FUNK pm.",
+      hours: VERDE_AZZUL_SUBTAB_SCHEDULES["funk-pm"].scheduleLabel[locale],
+      open: isSectionIdOpen("verde-azzul", now, "funk-pm"),
+    },
+    {
       key: "kitchen",
       label: t.subTabs.vaKitchen,
       hours: VERDE_AZZUL_SUBTAB_SCHEDULES.kitchen.scheduleLabel[locale],

@@ -2,9 +2,11 @@ import type { LocalizedText } from "@/i18n/config";
 
 export type SectionId = "verde-azzul" | "drinks";
 
-export type VerdeAzzulSubTab = "breakfast" | "kitchen" | "pizzas" | "desserts";
+export type VerdeAzzulSubTab = "breakfast" | "funk-pm" | "kitchen" | "pizzas" | "desserts";
 
 export type DrinksSubTab = "wines" | "cocktails" | "fresh";
+
+export type MenuSubTab = VerdeAzzulSubTab | DrinksSubTab;
 
 export type DietaryTag =
   | "signature"

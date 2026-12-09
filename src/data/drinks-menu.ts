@@ -501,7 +501,7 @@ export const DRINKS_MENU_GROUPS: MenuGroup[] = [
           pt: "Vodka, hibisco, frutas vermelhas e limão desidratado.",
           it: "Vodka, ibisco, frutti rossi e limone disidratato.",
         },
-        price: 180,
+        price: 160,
       },
       {
         id: "drink-aguas-profundas",
@@ -556,7 +556,7 @@ export const DRINKS_MENU_GROUPS: MenuGroup[] = [
             },
           ],
         },
-        price: 180,
+        price: 160,
       },
       {
         id: "drink-gin-tonic",
@@ -844,7 +844,7 @@ export const DRINKS_MENU_GROUPS: MenuGroup[] = [
     },
     accent: "cerulean",
     items: [
-      { id: "soft-agua-purificada", name: { es: "Agua purificada", en: "Purified Water", fr: "Eau purifiée", de: "Stilles Wasser", pt: "Água purificada", it: "Acqua naturale" }, price: 30 },
+      { id: "soft-agua-purificada", name: { es: "Agua purificada", en: "Purified Water", fr: "Eau purifiée", de: "Stilles Wasser", pt: "Água purificada", it: "Acqua naturale" }, price: 50 },
       { id: "soft-cerveza-0", name: { es: "Cerveza sin alcohol", en: "Non-Alcoholic Beer", fr: "Bière sans alcool", de: "Alkoholfreies Bier", pt: "Cerveja sem álcool", it: "Birra analcolica" }, price: 40 },
       { id: "soft-agua-dia", name: { es: "Agua del día", en: "Fresh Fruit Water of the Day", fr: "Agua Fresca du jour", de: "Tages-Fruchtwasser", pt: "Água fresca do dia", it: "Acqua alla frutta del giorno" }, price: 50 },
       { id: "soft-agua-mineral", name: { es: "Agua mineral", en: "Sparkling Water", fr: "Eau minérale pétillante", de: "Mineralwasser", pt: "Água com gás", it: "Acqua frizzante" }, price: 50 },

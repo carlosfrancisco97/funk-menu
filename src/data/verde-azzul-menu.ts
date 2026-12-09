@@ -1,4 +1,5 @@
 import type { MenuGroup } from "@/types/menu";
+import { FUNK_PM_MENU_GROUPS } from "./funk-pm-menu";
 import { PIZZAS_MENU_GROUPS } from "./pizzas-menu";
 
 export const VERDE_AZZUL_MENU_GROUPS: MenuGroup[] = [
@@ -278,6 +279,8 @@ export const VERDE_AZZUL_MENU_GROUPS: MenuGroup[] = [
     ],
   },
 
+  ...FUNK_PM_MENU_GROUPS,
+
   // --- COMIDA & CENA VERDE AZZUL (2:00 PM – 10:00 PM) ---
   {
     id: "va-cocina",
@@ -410,6 +413,26 @@ export const VERDE_AZZUL_MENU_GROUPS: MenuGroup[] = [
         price: 220,
         image: "/images/menu/va-berenjena-suerte.jpg",
         tags: ["vegan", "glutenFree"],
+      },
+      {
+        id: "va-koji-burger",
+        name: {
+          es: "Koji Burger",
+          en: "Koji Burger",
+          fr: "Koji Burger",
+          de: "Koji Burger",
+          pt: "Koji Burger",
+          it: "Koji Burger",
+        },
+        description: {
+          es: "Res, koji, chipotle, tocino, cebolla, brioche, lechuga y queso manchego.",
+          en: "Beef, koji, chipotle, bacon, onion, brioche, lettuce, and Manchego cheese.",
+          fr: "Bœuf, koji, chipotle, bacon, oignon, brioche, laitue et manchego.",
+          de: "Rindfleisch, Koji, Chipotle, Speck, Zwiebel, Brioche, Salat und Manchego.",
+          pt: "Carne bovina, koji, chipotle, bacon, cebola, brioche, alface e queijo manchego.",
+          it: "Manzo, koji, chipotle, pancetta, cipolla, brioche, lattuga e formaggio manchego.",
+        },
+        price: 310,
       },
     ],
   },

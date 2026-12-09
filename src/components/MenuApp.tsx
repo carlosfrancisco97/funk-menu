@@ -9,13 +9,15 @@ import {
 } from "@/i18n/config";
 import {
   getDefaultVerdeAzzulSubTab,
+  isDrinksSubTab,
   isVerdeAzzulSubTab,
 } from "@/data/sections";
+import { DRINKS_MENU_GROUPS } from "@/data/drinks-menu";
 import type {
   CartItem,
   HotelSpotId,
+  MenuSubTab,
   SectionId,
-  VerdeAzzulSubTab,
 } from "@/types/menu";
 import { HomeLanding } from "./HomeLanding";
 import { SectionView } from "./SectionView";
@@ -29,17 +31,20 @@ const VALID_SECTIONS: SectionId[] = ["verde-azzul", "drinks"];
 function resolveSectionFromParams(
   params: URLSearchParams,
   now: Date
-): { section: SectionId | null; subTab?: VerdeAzzulSubTab } {
+): { section: SectionId | null; subTab?: MenuSubTab } {
   const rawSection = params.get("section");
   const rawTab = params.get("tab") ?? undefined;
 
   if (rawSection === "drinks") {
-    return { section: "drinks" };
+    return {
+      section: "drinks",
+      subTab: isDrinksSubTab(rawTab) ? rawTab : "wines",
+    };
   }
   if (rawSection === "verde-azzul") {
     return {
       section: "verde-azzul",
-      subTab: isVerdeAzzulSubTab(rawTab) ? rawTab : undefined,
+      subTab: isVerdeAzzulSubTab(rawTab) ? rawTab : getDefaultVerdeAzzulSubTab(now),
     };
   }
   // Backwards compatibility for legacy QR codes pointing to ?section=funk or ?section=pizzas
@@ -49,7 +54,7 @@ function resolveSectionFromParams(
   if (rawSection === "funk") {
     return {
       section: "verde-azzul",
-      subTab: getDefaultVerdeAzzulSubTab(now),
+      subTab: rawTab === "pm" ? "funk-pm" : getDefaultVerdeAzzulSubTab(now),
     };
   }
   return { section: null };
@@ -85,14 +90,12 @@ function parseSpotParam(value: string | null): {
 export function MenuApp() {
   const [locale, setLocale] = useState<Locale>(DEFAULT_LOCALE);
   const [activeSection, setActiveSection] = useState<SectionId | null>(null);
-  const [requestedSubTab, setRequestedSubTab] = useState<
-    VerdeAzzulSubTab | undefined
-  >(undefined);
-  const [activeSubTab, setActiveSubTab] = useState<string | undefined>(
+  const [activeSubTab, setActiveSubTab] = useState<MenuSubTab | undefined>(
     undefined
   );
   const [now, setNow] = useState<Date | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [cartReady, setCartReady] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [spot, setSpot] = useState<HotelSpotId | null>(null);
   const [spotDetail, setSpotDetail] = useState("");
@@ -119,7 +122,7 @@ export function MenuApp() {
     const resolved = resolveSectionFromParams(params, initialNow);
     if (resolved.section) {
       setActiveSection(resolved.section);
-      setRequestedSubTab(resolved.subTab);
+      setActiveSubTab(resolved.subTab);
     }
 
     const parsedSpot = parseSpotParam(params.get("spot"));
@@ -133,25 +136,36 @@ export function MenuApp() {
       if (savedCart) {
         const parsed = JSON.parse(savedCart);
         if (Array.isArray(parsed)) {
+          const drinks = DRINKS_MENU_GROUPS.flatMap((group) => group.items);
           setCart(
-            parsed.filter(
-              (item): item is CartItem =>
-                Boolean(item) &&
-                VALID_SECTIONS.includes(item.sectionId as SectionId) &&
-                !(item.sectionId === "verde-azzul" && item.subTab === "kitchen")
-            )
+            parsed
+              .filter(
+                (item): item is CartItem =>
+                  Boolean(item) &&
+                  typeof item.key === "string" &&
+                  VALID_SECTIONS.includes(item.sectionId as SectionId) &&
+                  !(item.sectionId === "verde-azzul" && item.subTab === "kitchen")
+              )
+              .map((item) => {
+                if (item.sectionId !== "drinks") return item;
+                const productKey = item.key.split("|", 1)[0];
+                const drink = drinks.find((entry) => productKey === `item:${entry.id}`);
+                if (drink?.price === undefined || drink.extras?.length) return item;
+                return { ...item, price: drink.price };
+              })
           );
         }
       }
     } catch {
       // Ignore storage errors
     }
+    setCartReady(true);
 
     const handlePopState = () => {
       const p = new URLSearchParams(window.location.search);
       const next = resolveSectionFromParams(p, new Date());
       setActiveSection(next.section);
-      setRequestedSubTab(next.subTab);
+      setActiveSubTab(next.subTab);
     };
 
     window.addEventListener("popstate", handlePopState);
@@ -163,12 +177,13 @@ export function MenuApp() {
   }, []);
 
   useEffect(() => {
+    if (!cartReady) return;
     try {
       window.sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
     } catch {
       // Ignore storage errors
     }
-  }, [cart]);
+  }, [cart, cartReady]);
 
   const handleAddToCart = (
     item: Omit<CartItem, "quantity">,
@@ -223,24 +238,31 @@ export function MenuApp() {
 
   const handleSelectSection = (
     section: SectionId,
-    subTab?: VerdeAzzulSubTab
+    subTab?: MenuSubTab
   ) => {
+    const nextSubTab =
+      subTab ??
+      (section === activeSection ? activeSubTab : undefined) ??
+      (section === "drinks" ? "wines" : getDefaultVerdeAzzulSubTab(new Date()));
     setActiveSection(section);
-    setRequestedSubTab(section === "verde-azzul" ? subTab : undefined);
+    setActiveSubTab(nextSubTab);
     const url = new URL(window.location.href);
     url.searchParams.set("section", section);
-    if (section === "verde-azzul" && subTab) {
-      url.searchParams.set("tab", subTab);
-    } else {
-      url.searchParams.delete("tab");
-    }
+    url.searchParams.set("tab", nextSubTab);
     window.history.pushState({}, "", url.toString());
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const handleSelectSubTab = (subTab: MenuSubTab) => {
+    setActiveSubTab(subTab);
+    const url = new URL(window.location.href);
+    if (activeSection) url.searchParams.set("section", activeSection);
+    url.searchParams.set("tab", subTab);
+    window.history.replaceState({}, "", url.toString());
+  };
+
   const handleBackHome = () => {
     setActiveSection(null);
-    setRequestedSubTab(undefined);
     setActiveSubTab(undefined);
     const url = new URL(window.location.href);
     url.searchParams.delete("section");
@@ -253,13 +275,14 @@ export function MenuApp() {
     <>
       {activeSection ? (
         <SectionView
+          key={activeSection}
           sectionId={activeSection}
-          initialVerdeAzzulTab={requestedSubTab}
+          activeSubTab={activeSubTab}
           locale={locale}
           onLocaleChange={handleLocaleChange}
           onSelectSection={handleSelectSection}
           onBackHome={handleBackHome}
-          onActiveSubTabChange={setActiveSubTab}
+          onSelectSubTab={handleSelectSubTab}
           now={now}
           cart={cart}
           onAddToCart={handleAddToCart}
