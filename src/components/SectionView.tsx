@@ -600,19 +600,17 @@ export function SectionView({
 
       {/* MENU CONTENT */}
       <main className="mx-auto max-w-3xl px-4 pb-28 pt-6 sm:px-6">
-        {/* Restaurant-only notice for Cocina VerdeAzzul (signature cuisine not suited for pier/lagoon delivery) */}
+        {/* Compact restaurant-only strip for Cocina VerdeAzzul */}
         {isDineInOnly && (
-          <div className="mb-6 flex items-start gap-3 rounded-2xl border border-[#3F7D58]/25 bg-[#3F7D58]/[0.06] px-4 py-3.5 text-xs text-neutral-700">
-            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#3F7D58]/15 text-[#3F7D58]">
-              <UtensilsCrossed className="h-3.5 w-3.5" />
+          <p className="mb-4 flex items-start gap-2 rounded-xl border border-[#3F7D58]/20 bg-[#3F7D58]/[0.05] px-3.5 py-2.5 text-xs leading-snug text-neutral-600">
+            <UtensilsCrossed className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#3F7D58]" />
+            <span>
+              <strong className="font-semibold text-[#3F7D58]">
+                {t.restaurantOnlyBadge}
+              </strong>{" "}
+              · {t.restaurantOnlyNotice}
             </span>
-            <div className="space-y-0.5 leading-relaxed">
-              <p className="font-display text-xs font-bold uppercase tracking-[0.12em] text-[#3F7D58]">
-                {t.restaurantOnlyTitle}
-              </p>
-              <p className="text-neutral-600">{t.restaurantOnlyNotice}</p>
-            </div>
-          </div>
+          </p>
         )}
 
         {/* Out-of-hours banner: guests can browse freely, ordering opens on schedule */}

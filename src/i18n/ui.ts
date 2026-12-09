@@ -135,7 +135,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     restaurantOnlyBadge: "Solo en restaurante",
     restaurantOnlyTitle: "Servicio exclusivo en restaurante",
     restaurantOnlyNotice:
-      "Nuestra cocina de autor está pensada para disfrutarse recién salida de cocina, cuidando su temperatura y emplatado. Por ello estos platillos se sirven únicamente en mesa dentro del restaurante VerdeAzzul (sin entrega en muelle, laguna o alberca).",
+      "Cocina de autor servida únicamente en mesa (sin entrega en muelle o laguna).",
     exploreMenu: "Ver menú",
     backHome: "Inicio",
     searchPlaceholder: "Buscar platillos, ingredientes, vinos...",
@@ -158,7 +158,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     wineQuote: "Para beber con todos los sentidos.",
     wineSubtitle: "Descubre nuestra carta de vinos",
     foodQuote: "Para comer con todos los sentidos.",
-    byGustavo: "Por Gustavo Ardila · 2026 Bacalar",
+    byGustavo: "Por Gustavo Ardila · 2027 Bacalar",
     woodFireSubtitle: "Horno de leña artesanal · VerdeAzzul",
     tags: {
       signature: "De la casa",
@@ -255,7 +255,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     restaurantOnlyBadge: "Dine-in only",
     restaurantOnlyTitle: "Restaurant dine-in exclusive",
     restaurantOnlyNotice:
-      "Our signature cuisine is crafted to be enjoyed straight from the kitchen at its ideal temperature and plating. For this reason, these dishes are served exclusively at the table in Restaurant VerdeAzzul (not available for pier, lagoon, or pool delivery).",
+      "Signature dishes served at the restaurant table only (no pier or lagoon delivery).",
     exploreMenu: "Explore menu",
     backHome: "Home",
     searchPlaceholder: "Search dishes, ingredients, wines...",
@@ -278,7 +278,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     wineQuote: "A pour to savor with all your senses.",
     wineSubtitle: "Discover our wine list",
     foodQuote: "An experience to savor with all your senses.",
-    byGustavo: "By Gustavo Ardila · 2026 Bacalar",
+    byGustavo: "By Gustavo Ardila · 2027 Bacalar",
     woodFireSubtitle: "Artisanal wood-fired oven · VerdeAzzul",
     tags: {
       signature: "Signature",
@@ -375,7 +375,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     restaurantOnlyBadge: "Sur place uniquement",
     restaurantOnlyTitle: "Exclusivement au restaurant",
     restaurantOnlyNotice:
-      "Notre cuisine d'auteur est conçue pour être dégustée dès sa sortie de cuisine, dans le respect de sa température et de son dressage. Ces plats sont donc servis uniquement à table au restaurant VerdeAzzul (non disponibles pour livraison au ponton, à la lagune ou à la piscine).",
+      "Cuisine d'auteur servie à table au restaurant uniquement (sans livraison au ponton ou lagune).",
     exploreMenu: "Voir la carte",
     backHome: "Accueil",
     searchPlaceholder: "Rechercher plats, ingrédients, vins...",
@@ -398,7 +398,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     wineQuote: "À savourer avec tous vos sens.",
     wineSubtitle: "Découvrez notre carte des vins",
     foodQuote: "Pour savourer avec tous vos sens.",
-    byGustavo: "Par Gustavo Ardila · 2026 Bacalar",
+    byGustavo: "Par Gustavo Ardila · 2027 Bacalar",
     woodFireSubtitle: "Four à bois artisanal · VerdeAzzul",
     tags: {
       signature: "Signature",
@@ -495,7 +495,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     restaurantOnlyBadge: "Nur im Restaurant",
     restaurantOnlyTitle: "Exklusiv im Restaurant",
     restaurantOnlyNotice:
-      "Unsere Autorenküche ist darauf ausgelegt, frisch aus der Küche bei idealer Temperatur und Anrichtung genossen zu werden. Daher werden diese Gerichte ausschließlich am Tisch im Restaurant VerdeAzzul serviert (keine Lieferung an Steg, Lagune oder Pool).",
+      "Autorenküche nur am Tisch im Restaurant (keine Lieferung an Steg oder Lagune).",
     exploreMenu: "Menü ansehen",
     backHome: "Start",
     searchPlaceholder: "Gerichte, Zutaten oder Weine suchen...",
@@ -518,7 +518,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     wineQuote: "Ein Genuss für alle Sinne.",
     wineSubtitle: "Entdecke unsere Weinkarte",
     foodQuote: "Ein Erlebnis für alle Sinne.",
-    byGustavo: "Von Gustavo Ardila · 2026 Bacalar",
+    byGustavo: "Von Gustavo Ardila · 2027 Bacalar",
     woodFireSubtitle: "Handwerklicher Holzofen · VerdeAzzul",
     tags: {
       signature: "Empfehlung",
@@ -615,7 +615,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     restaurantOnlyBadge: "Somente no restaurante",
     restaurantOnlyTitle: "Exclusivo no restaurante",
     restaurantOnlyNotice:
-      "Nossa cozinha autoral foi criada para ser apreciada recém-saída da cozinha, preservando sua temperatura e apresentação. Por isso, estes pratos são servidos exclusivamente à mesa no restaurante VerdeAzzul (sem entrega no píer, lagoa ou piscina).",
+      "Cozinha autoral servida apenas à mesa no restaurante (sem entrega no píer ou lagoa).",
     exploreMenu: "Ver cardápio",
     backHome: "Início",
     searchPlaceholder: "Buscar pratos, ingredientes, vinhos...",
@@ -638,7 +638,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     wineQuote: "Para saborear com todos os sentidos.",
     wineSubtitle: "Descubra nossa carta de vinhos",
     foodQuote: "Para saborear com todos os sentidos.",
-    byGustavo: "Por Gustavo Ardila · 2026 Bacalar",
+    byGustavo: "Por Gustavo Ardila · 2027 Bacalar",
     woodFireSubtitle: "Forno a lenha artesanal · VerdeAzzul",
     tags: {
       signature: "Da casa",
@@ -735,7 +735,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     restaurantOnlyBadge: "Solo al ristorante",
     restaurantOnlyTitle: "Esclusivo al ristorante",
     restaurantOnlyNotice:
-      "La nostra cucina d'autore è pensata per essere gustata appena uscita dalla cucina, preservandone temperatura e impiattamento. Per questo motivo questi piatti sono serviti esclusivamente al tavolo nel ristorante VerdeAzzul (non disponibili per consegna al molo, in laguna o in piscina).",
+      "Cucina d'autore servita solo al tavolo (nessuna consegna a molo o laguna).",
     exploreMenu: "Apri menu",
     backHome: "Home",
     searchPlaceholder: "Cerca piatti, ingredienti, vini...",
@@ -758,7 +758,7 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     wineQuote: "Un calice da assaporare con tutti i sensi.",
     wineSubtitle: "Scopri la nostra carta dei vini",
     foodQuote: "Un'esperienza da gustare con tutti i sensi.",
-    byGustavo: "Di Gustavo Ardila · 2026 Bacalar",
+    byGustavo: "Di Gustavo Ardila · 2027 Bacalar",
     woodFireSubtitle: "Forno a legna artigianale · VerdeAzzul",
     tags: {
       signature: "Della casa",
