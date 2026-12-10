@@ -1,6 +1,11 @@
 import type { LocalizedText } from "@/i18n/config";
 import type { DrinksSubTab, SectionConfig, VerdeAzzulSubTab } from "@/types/menu";
 
+export const MEAL_PERIOD_LABELS = {
+  breakfast: "am",
+  "funk-pm": "pm",
+} as const;
+
 export interface SubTabSchedule {
   openHour: number;
   closeHour: number;

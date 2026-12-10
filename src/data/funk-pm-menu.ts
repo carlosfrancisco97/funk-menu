@@ -1,17 +1,11 @@
 import type { MenuGroup } from "@/types/menu";
+import { MEAL_PERIOD_LABELS } from "./sections";
 
 export const FUNK_PM_MENU_GROUPS: MenuGroup[] = [
   {
     id: "funk-pm",
     subTab: "funk-pm",
-    name: {
-      es: "FUNK pm.",
-      en: "FUNK pm.",
-      fr: "FUNK pm.",
-      de: "FUNK pm.",
-      pt: "FUNK pm.",
-      it: "FUNK pm.",
-    },
+    name: MEAL_PERIOD_LABELS["funk-pm"],
     subtitle: {
       es: "Disponible para pedidos en la laguna.",
       en: "Available for orders at the lagoon.",

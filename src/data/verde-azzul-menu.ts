@@ -1,20 +1,14 @@
 import type { MenuGroup } from "@/types/menu";
 import { FUNK_PM_MENU_GROUPS } from "./funk-pm-menu";
 import { PIZZAS_MENU_GROUPS } from "./pizzas-menu";
+import { MEAL_PERIOD_LABELS } from "./sections";
 
 export const VERDE_AZZUL_MENU_GROUPS: MenuGroup[] = [
   // --- DESAYUNOS (10:00 AM – 2:00 PM) ---
   {
     id: "va-desayunos",
     subTab: "breakfast",
-    name: {
-      es: "Desayunos",
-      en: "Breakfast",
-      fr: "Petits-déjeuners",
-      de: "Frühstück",
-      pt: "Café da Manhã",
-      it: "Colazioni",
-    },
+    name: MEAL_PERIOD_LABELS.breakfast,
     subtitle: {
       es: "Mañanas frente a la laguna · 10:00 AM – 2:00 PM",
       en: "Lagoon mornings · 10:00 AM – 2:00 PM",

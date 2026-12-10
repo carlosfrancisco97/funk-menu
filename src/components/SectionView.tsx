@@ -16,6 +16,7 @@ import {
 import type { Locale } from "@/i18n/config";
 import { UI_STRINGS } from "@/i18n/ui";
 import {
+  MEAL_PERIOD_LABELS,
   MENU_SECTIONS,
   VERDE_AZZUL_SUBTAB_SCHEDULES,
   isDrinksSubTab,
@@ -265,8 +266,9 @@ export function SectionView({
 
   const getSectionBadgeEs = (subTab: string) => {
     if (sectionId === "drinks") return "Bebidas";
-    if (subTab === "breakfast") return "VerdeAzzul · Desayunos";
-    if (subTab === "funk-pm") return "FUNK pm.";
+    if (subTab === "breakfast" || subTab === "funk-pm") {
+      return MEAL_PERIOD_LABELS[subTab];
+    }
     if (subTab === "pizzas") return "VerdeAzzul · Pizzas";
     if (subTab === "desserts") return "VerdeAzzul · Postres";
     return "VerdeAzzul";
@@ -502,8 +504,8 @@ export function SectionView({
           {sectionId === "verde-azzul" &&
             (
               [
-                ["breakfast", t.subTabs.vaBreakfast],
-                ["funk-pm", "FUNK pm."],
+                ["breakfast", MEAL_PERIOD_LABELS.breakfast],
+                ["funk-pm", MEAL_PERIOD_LABELS["funk-pm"]],
                 ["kitchen", t.subTabs.vaKitchen],
                 ["pizzas", t.subTabs.vaPizzas],
                 ["desserts", t.subTabs.vaDesserts],
@@ -511,13 +513,16 @@ export function SectionView({
             ).map(([key, label]) => {
               const active = vaTab === key;
               const tabOpen = isSectionIdOpen("verde-azzul", now, key);
+              const keepLabelCase = key === "breakfast" || key === "funk-pm";
               return (
                 <button
                   key={key}
                   type="button"
                   aria-current={active ? "page" : undefined}
                   onClick={() => onSelectSubTab(key)}
-                  className={`relative flex shrink-0 items-center gap-1.5 py-3 font-display text-xs font-bold uppercase tracking-[0.14em] transition ${
+                  className={`relative flex shrink-0 items-center gap-1.5 py-3 font-display text-xs font-bold tracking-[0.14em] transition ${
+                    keepLabelCase ? "" : "uppercase"
+                  } ${
                     active
                       ? vaTabAccentColor[key]
                       : "text-neutral-400 hover:text-neutral-700"
@@ -642,11 +647,13 @@ export function SectionView({
                           className={titleColor}
                         />
                         <h2
-                          className={`font-display text-xl uppercase tracking-[0.14em] sm:text-2xl ${
+                          className={`font-display text-xl tracking-[0.14em] sm:text-2xl ${
+                            typeof group.name === "string" ? "" : "uppercase"
+                          } ${
                             isEditorialCard ? "font-semibold" : "font-extrabold"
                           } ${titleColor}`}
                         >
-                          {group.name[locale]}
+                          {typeof group.name === "string" ? group.name : group.name[locale]}
                         </h2>
                       </div>
                       {group.priceNote && (

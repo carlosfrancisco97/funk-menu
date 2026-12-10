@@ -57,7 +57,6 @@ export interface UIStrings {
     house: string;
   };
   subTabs: {
-    vaBreakfast: string;
     vaKitchen: string;
     vaPizzas: string;
     vaDesserts: string;
@@ -178,7 +177,6 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       house: "De la Casa",
     },
     subTabs: {
-      vaBreakfast: "Desayunos",
       vaKitchen: "Comida y Cena",
       vaPizzas: "Pizzas",
       vaDesserts: "Postres",
@@ -298,7 +296,6 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       house: "House Wines",
     },
     subTabs: {
-      vaBreakfast: "Breakfast",
       vaKitchen: "Lunch & Dinner",
       vaPizzas: "Pizzas",
       vaDesserts: "Desserts",
@@ -418,7 +415,6 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       house: "Vins Maison",
     },
     subTabs: {
-      vaBreakfast: "Petit-déjeuner",
       vaKitchen: "Déjeuner & Dîner",
       vaPizzas: "Pizzas",
       vaDesserts: "Desserts",
@@ -538,7 +534,6 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       house: "Hausweine",
     },
     subTabs: {
-      vaBreakfast: "Frühstück",
       vaKitchen: "Mittag & Abend",
       vaPizzas: "Pizzas",
       vaDesserts: "Desserts",
@@ -658,7 +653,6 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       house: "Da Casa",
     },
     subTabs: {
-      vaBreakfast: "Café da Manhã",
       vaKitchen: "Almoço & Jantar",
       vaPizzas: "Pizzas",
       vaDesserts: "Sobremesas",
@@ -778,7 +772,6 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
       house: "Della Casa",
     },
     subTabs: {
-      vaBreakfast: "Colazione",
       vaKitchen: "Pranzo & Cena",
       vaPizzas: "Pizze",
       vaDesserts: "Dolci",

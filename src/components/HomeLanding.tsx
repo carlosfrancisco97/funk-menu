@@ -4,6 +4,7 @@ import { ArrowUpRight, Clock, Wine } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import { UI_STRINGS } from "@/i18n/ui";
 import {
+  MEAL_PERIOD_LABELS,
   MENU_SECTIONS,
   VERDE_AZZUL_SUBTAB_SCHEDULES,
   isSectionIdOpen,
@@ -43,13 +44,13 @@ export function HomeLanding({
   }[] = [
     {
       key: "breakfast",
-      label: t.subTabs.vaBreakfast,
+      label: MEAL_PERIOD_LABELS.breakfast,
       hours: VERDE_AZZUL_SUBTAB_SCHEDULES.breakfast.scheduleLabel[locale],
       open: isSectionIdOpen("verde-azzul", now, "breakfast"),
     },
     {
       key: "funk-pm",
-      label: "FUNK pm.",
+      label: MEAL_PERIOD_LABELS["funk-pm"],
       hours: VERDE_AZZUL_SUBTAB_SCHEDULES["funk-pm"].scheduleLabel[locale],
       open: isSectionIdOpen("verde-azzul", now, "funk-pm"),
     },

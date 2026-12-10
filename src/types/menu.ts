@@ -59,7 +59,7 @@ export interface MenuItem {
 export interface MenuGroup {
   id: string;
   subTab: string;
-  name: LocalizedText;
+  name: LocalizedText | string;
   subtitle?: LocalizedText;
   priceNote?: string;
   accent: AccentTone;

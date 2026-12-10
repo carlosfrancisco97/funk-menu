@@ -8,6 +8,7 @@ import {
   type Locale,
 } from "@/i18n/config";
 import {
+  MEAL_PERIOD_LABELS,
   getDefaultVerdeAzzulSubTab,
   isDrinksSubTab,
   isVerdeAzzulSubTab,
@@ -147,6 +148,12 @@ export function MenuApp() {
                   !(item.sectionId === "verde-azzul" && item.subTab === "kitchen")
               )
               .map((item) => {
+                if (
+                  item.sectionId === "verde-azzul" &&
+                  (item.subTab === "breakfast" || item.subTab === "funk-pm")
+                ) {
+                  return { ...item, sectionLabel: MEAL_PERIOD_LABELS[item.subTab] };
+                }
                 if (item.sectionId !== "drinks") return item;
                 const productKey = item.key.split("|", 1)[0];
                 const drink = drinks.find((entry) => productKey === `item:${entry.id}`);
