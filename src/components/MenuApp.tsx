@@ -12,6 +12,7 @@ import {
   getDefaultVerdeAzzulSubTab,
   isDrinksSubTab,
   isVerdeAzzulSubTab,
+  isVerdeAzzulSubTabUnavailable,
 } from "@/data/sections";
 import { DRINKS_MENU_GROUPS } from "@/data/drinks-menu";
 import type {
@@ -145,7 +146,11 @@ export function MenuApp() {
                   Boolean(item) &&
                   typeof item.key === "string" &&
                   VALID_SECTIONS.includes(item.sectionId as SectionId) &&
-                  !(item.sectionId === "verde-azzul" && item.subTab === "kitchen")
+                  !(item.sectionId === "verde-azzul" && item.subTab === "kitchen") &&
+                  !(
+                    item.sectionId === "verde-azzul" &&
+                    isVerdeAzzulSubTabUnavailable(item.subTab)
+                  )
               )
               .map((item) => {
                 if (

@@ -19,10 +19,12 @@ import {
   MEAL_PERIOD_LABELS,
   MENU_SECTIONS,
   VERDE_AZZUL_SUBTAB_SCHEDULES,
+  getDefaultVerdeAzzulSubTab,
   isDrinksSubTab,
   isSectionIdOpen,
   isSectionOpenNow,
   isVerdeAzzulSubTab,
+  isVerdeAzzulSubTabUnavailable,
 } from "@/data/sections";
 import { VERDE_AZZUL_MENU_GROUPS } from "@/data/verde-azzul-menu";
 import { DRINKS_MENU_GROUPS, WINE_LIST } from "@/data/drinks-menu";
@@ -201,8 +203,10 @@ export function SectionView({
       ? isSectionIdOpen("verde-azzul", now, vaTab)
       : isSectionOpenNow(sectionConfig, now);
 
+  const isTemporarilyUnavailable =
+    sectionId === "verde-azzul" && isVerdeAzzulSubTabUnavailable(vaTab);
   const isDineInOnly = sectionId === "verde-azzul" && vaTab === "kitchen";
-  const canOrder = isOpen && !isDineInOnly;
+  const canOrder = isOpen && !isDineInOnly && !isTemporarilyUnavailable;
 
   const activeScheduleLabel =
     sectionId === "verde-azzul"
@@ -391,12 +395,18 @@ export function SectionView({
             <div className="mt-2.5 flex flex-col gap-1 pr-24 sm:pr-32">
               <p className="flex flex-wrap items-center gap-2 text-xs font-medium text-neutral-500">
                 <span
-                  className={`inline-flex items-center gap-1 font-semibold ${vaTabAccentColor[vaTab]}`}
+                  className={`inline-flex items-center gap-1 font-semibold ${
+                    isTemporarilyUnavailable
+                      ? "text-amber-700"
+                      : vaTabAccentColor[vaTab]
+                  }`}
                 >
                   <Clock className="h-3.5 w-3.5" />
-                  {activeScheduleLabel}
+                  {isTemporarilyUnavailable
+                    ? t.temporarilyUnavailable
+                    : activeScheduleLabel}
                 </span>
-                {isOpen && (
+                {isOpen && !isTemporarilyUnavailable && (
                   <>
                     <span className="text-neutral-300">·</span>
                     <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
@@ -513,6 +523,7 @@ export function SectionView({
             ).map(([key, label]) => {
               const active = vaTab === key;
               const tabOpen = isSectionIdOpen("verde-azzul", now, key);
+              const tabUnavailable = isVerdeAzzulSubTabUnavailable(key);
               const keepLabelCase = key === "breakfast" || key === "funk-pm";
               return (
                 <button
@@ -522,7 +533,7 @@ export function SectionView({
                   onClick={() => onSelectSubTab(key)}
                   className={`relative flex shrink-0 items-center gap-1.5 py-3 font-display text-xs font-bold tracking-[0.14em] transition ${
                     keepLabelCase ? "" : "uppercase"
-                  } ${
+                  } ${tabUnavailable && !active ? "opacity-55" : ""} ${
                     active
                       ? vaTabAccentColor[key]
                       : "text-neutral-400 hover:text-neutral-700"
@@ -591,7 +602,7 @@ export function SectionView({
         )}
 
         {/* Out-of-hours banner: guests can browse freely, ordering opens on schedule */}
-        {now !== null && !isOpen && (
+        {!isTemporarilyUnavailable && now !== null && !isOpen && (
           <div className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-amber-200/90 bg-amber-50/70 px-4 py-3 text-xs text-amber-900">
             <div className="flex items-center gap-2">
               <Clock className="h-4 w-4 shrink-0 text-amber-700" />
@@ -616,7 +627,29 @@ export function SectionView({
           </button>
         )}
 
-        {sectionId === "drinks" && drinksTab === "wines" ? (
+        {isTemporarilyUnavailable ? (
+          <section className="my-4 rounded-[28px] border border-amber-200/80 bg-[#FAF9F6] px-6 py-10 text-center shadow-xs sm:px-10 sm:py-12">
+            <div className="mx-auto flex max-w-md flex-col items-center">
+              <VerdeHeartDivider className="h-6 w-28 text-[#C4703F]" />
+              <span className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-amber-300/70 bg-amber-50 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-widest text-amber-800">
+                <Clock className="h-3.5 w-3.5" />
+                {t.temporarilyUnavailable}
+              </span>
+              <p className="mt-4 text-sm leading-relaxed text-neutral-600 sm:text-base">
+                {t.temporarilyUnavailableNotice}
+              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  onSelectSubTab(getDefaultVerdeAzzulSubTab(now))
+                }
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#3F7D58] px-6 py-3 font-display text-xs font-bold uppercase tracking-[0.14em] text-white shadow-sm transition hover:bg-[#336647] active:scale-95"
+              >
+                <span>{t.exploreOtherMenus}</span>
+              </button>
+            </div>
+          </section>
+        ) : sectionId === "drinks" && drinksTab === "wines" ? (
           <WineListView
             wines={WINE_LIST}
             locale={locale}

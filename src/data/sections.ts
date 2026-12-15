@@ -11,6 +11,7 @@ export interface SubTabSchedule {
   closeHour: number;
   scheduleLabel: LocalizedText;
   allDay?: boolean;
+  temporarilyUnavailable?: boolean;
 }
 
 export const VERDE_AZZUL_SUBTAB_SCHEDULES: Record<
@@ -56,6 +57,7 @@ export const VERDE_AZZUL_SUBTAB_SCHEDULES: Record<
   pizzas: {
     openHour: 15,
     closeHour: 22,
+    temporarilyUnavailable: true,
     scheduleLabel: {
       es: "3:00 PM – 10:00 PM",
       en: "3:00 PM – 10:00 PM",
@@ -184,6 +186,13 @@ export function isSectionOpenNow(
   );
 }
 
+export function isVerdeAzzulSubTabUnavailable(subTab?: string): boolean {
+  return (
+    isVerdeAzzulSubTab(subTab) &&
+    Boolean(VERDE_AZZUL_SUBTAB_SCHEDULES[subTab].temporarilyUnavailable)
+  );
+}
+
 export function isSectionIdOpen(
   sectionId: SectionConfig["id"],
   now: Date | null,
@@ -197,6 +206,7 @@ export function isSectionIdOpen(
 
   if (sectionId === "verde-azzul" && isVerdeAzzulSubTab(subTab)) {
     const subSchedule = VERDE_AZZUL_SUBTAB_SCHEDULES[subTab];
+    if (subSchedule.temporarilyUnavailable) return false;
     return (
       currentDecimal >= subSchedule.openHour &&
       currentDecimal < subSchedule.closeHour

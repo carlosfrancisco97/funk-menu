@@ -10,6 +10,8 @@ export interface UIStrings {
   comingSoon: string;
   comingSoonSubtitle: string;
   comingSoonMessage: string;
+  temporarilyUnavailable: string;
+  temporarilyUnavailableNotice: string;
   exploreOtherMenus: string;
   ordersAvailableNotice: (schedule: string) => string;
   cartClosedWarning: string;
@@ -127,6 +129,9 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     comingSoonSubtitle: "Aún no disponible",
     comingSoonMessage:
       "Este menú aún no está disponible. Muy pronto podrás descubrir nuestra cocina de autor aquí.",
+    temporarilyUnavailable: "No disponible temporalmente",
+    temporarilyUnavailableNotice:
+      "Esta sección no está disponible por el momento. Muy pronto volverá a estar disponible.",
     exploreOtherMenus: "Explorar otras cartas",
     ordersAvailableNotice: (s) => `Pedidos disponibles en horario de ${s}`,
     cartClosedWarning:
@@ -246,6 +251,9 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     comingSoonSubtitle: "Not available yet",
     comingSoonMessage:
       "This menu is not available yet. You'll be able to explore our signature cuisine here very soon.",
+    temporarilyUnavailable: "Temporarily unavailable",
+    temporarilyUnavailableNotice:
+      "This section is currently unavailable. It will be back very soon.",
     exploreOtherMenus: "Explore other menus",
     ordersAvailableNotice: (s) => `Ordering available from ${s}`,
     cartClosedWarning:
@@ -365,6 +373,9 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     comingSoonSubtitle: "Pas encore disponible",
     comingSoonMessage:
       "Ce menu n'est pas encore disponible. Vous pourrez très bientôt découvrir notre cuisine d'auteur ici.",
+    temporarilyUnavailable: "Temporairement indisponible",
+    temporarilyUnavailableNotice:
+      "Cette section est momentanément indisponible. Elle sera de retour très bientôt.",
     exploreOtherMenus: "Découvrir nos autres cartes",
     ordersAvailableNotice: (s) => `Commandes disponibles de ${s}`,
     cartClosedWarning:
@@ -484,6 +495,9 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     comingSoonSubtitle: "Noch nicht verfügbar",
     comingSoonMessage:
       "Diese Karte ist noch nicht verfügbar. Schon bald kannst du hier unsere Autorenküche entdecken.",
+    temporarilyUnavailable: "Vorübergehend nicht verfügbar",
+    temporarilyUnavailableNotice:
+      "Dieser Bereich ist derzeit nicht verfügbar und bald wieder da.",
     exploreOtherMenus: "Andere Karten entdecken",
     ordersAvailableNotice: (s) => `Bestellungen möglich von ${s}`,
     cartClosedWarning:
@@ -603,6 +617,9 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     comingSoonSubtitle: "Ainda não disponível",
     comingSoonMessage:
       "Este cardápio ainda não está disponível. Muito em breve você poderá descobrir nossa cozinha autoral por aqui.",
+    temporarilyUnavailable: "Temporariamente indisponível",
+    temporarilyUnavailableNotice:
+      "Esta seção está temporariamente indisponível. Em breve estará de volta.",
     exploreOtherMenus: "Explorar outros cardápios",
     ordersAvailableNotice: (s) => `Pedidos disponíveis das ${s}`,
     cartClosedWarning:
@@ -722,6 +739,9 @@ export const UI_STRINGS: Record<Locale, UIStrings> = {
     comingSoonSubtitle: "Non ancora disponibile",
     comingSoonMessage:
       "Questo menu non è ancora disponibile. Molto presto potrai scoprire la nostra cucina d'autore qui.",
+    temporarilyUnavailable: "Temporaneamente non disponibile",
+    temporarilyUnavailableNotice:
+      "Questa sezione è temporaneamente non disponibile. Tornerà presto disponibile.",
     exploreOtherMenus: "Esplora gli altri menu",
     ordersAvailableNotice: (s) => `Ordini disponibili dalle ${s}`,
     cartClosedWarning:

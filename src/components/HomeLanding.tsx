@@ -41,36 +41,42 @@ export function HomeLanding({
     label: string;
     hours: string;
     open: boolean;
+    unavailable?: boolean;
   }[] = [
     {
       key: "breakfast",
       label: MEAL_PERIOD_LABELS.breakfast,
       hours: VERDE_AZZUL_SUBTAB_SCHEDULES.breakfast.scheduleLabel[locale],
       open: isSectionIdOpen("verde-azzul", now, "breakfast"),
+      unavailable: VERDE_AZZUL_SUBTAB_SCHEDULES.breakfast.temporarilyUnavailable,
     },
     {
       key: "funk-pm",
       label: MEAL_PERIOD_LABELS["funk-pm"],
       hours: VERDE_AZZUL_SUBTAB_SCHEDULES["funk-pm"].scheduleLabel[locale],
       open: isSectionIdOpen("verde-azzul", now, "funk-pm"),
+      unavailable: VERDE_AZZUL_SUBTAB_SCHEDULES["funk-pm"].temporarilyUnavailable,
     },
     {
       key: "kitchen",
       label: t.subTabs.vaKitchen,
       hours: VERDE_AZZUL_SUBTAB_SCHEDULES.kitchen.scheduleLabel[locale],
       open: isSectionIdOpen("verde-azzul", now, "kitchen"),
+      unavailable: VERDE_AZZUL_SUBTAB_SCHEDULES.kitchen.temporarilyUnavailable,
     },
     {
       key: "pizzas",
       label: t.subTabs.vaPizzas,
       hours: VERDE_AZZUL_SUBTAB_SCHEDULES.pizzas.scheduleLabel[locale],
       open: isSectionIdOpen("verde-azzul", now, "pizzas"),
+      unavailable: VERDE_AZZUL_SUBTAB_SCHEDULES.pizzas.temporarilyUnavailable,
     },
     {
       key: "desserts",
       label: t.subTabs.vaDesserts,
       hours: VERDE_AZZUL_SUBTAB_SCHEDULES.desserts.scheduleLabel[locale],
       open: isSectionIdOpen("verde-azzul", now, "desserts"),
+      unavailable: VERDE_AZZUL_SUBTAB_SCHEDULES.desserts.temporarilyUnavailable,
     },
   ];
 
@@ -180,7 +186,9 @@ export function HomeLanding({
                     key={row.key}
                     type="button"
                     onClick={() => onSelectSection("verde-azzul", row.key)}
-                    className="flex flex-col rounded-xl bg-white/90 px-2.5 py-2 text-left transition hover:bg-white hover:shadow-2xs"
+                    className={`flex flex-col rounded-xl bg-white/90 px-2.5 py-2 text-left transition hover:bg-white hover:shadow-2xs ${
+                      row.unavailable ? "opacity-60" : ""
+                    }`}
                   >
                     <span className="flex items-center gap-1.5 font-display text-[11px] font-bold text-neutral-900">
                       <span
@@ -190,8 +198,14 @@ export function HomeLanding({
                       />
                       <span className="truncate">{row.label}</span>
                     </span>
-                    <span className="mt-0.5 pl-3 text-[10px] text-neutral-500">
-                      {row.hours}
+                    <span
+                      className={`mt-0.5 pl-3 text-[10px] ${
+                        row.unavailable
+                          ? "font-medium text-amber-700"
+                          : "text-neutral-500"
+                      }`}
+                    >
+                      {row.unavailable ? t.temporarilyUnavailable : row.hours}
                     </span>
                   </button>
                 ))}
