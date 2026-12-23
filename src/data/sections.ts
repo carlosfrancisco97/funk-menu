@@ -57,6 +57,7 @@ export const VERDE_AZZUL_SUBTAB_SCHEDULES: Record<
   pizzas: {
     openHour: 15,
     closeHour: 22,
+    temporarilyUnavailable: true,
     scheduleLabel: {
       es: "3:00 PM – 10:00 PM",
       en: "3:00 PM – 10:00 PM",
