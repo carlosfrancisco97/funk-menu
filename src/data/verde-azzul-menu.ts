@@ -339,7 +339,7 @@ export const VERDE_AZZUL_MENU_GROUPS: MenuGroup[] = [
           it: "Polpa di granchio, leche de tigre, cocco, coriandolo, mela e yuzu.",
         },
         price: 240,
-        image: "/images/menu/va-jaiba-acevichada.jpg",
+        image: "/images/menu/va-jaiba-acevichada-v2.jpg",
         tags: ["signature", "glutenFree"],
       },
       {
@@ -361,7 +361,7 @@ export const VERDE_AZZUL_MENU_GROUPS: MenuGroup[] = [
           it: "Maiale, platano, cipollotto, pepe del Sichuan e cetriolo.",
         },
         price: 340,
-        image: "/images/menu/va-pork-belly.jpg",
+        image: "/images/menu/va-pork-belly-v2.jpg",
         tags: ["signature"],
       },
       {
@@ -468,6 +468,7 @@ export const VERDE_AZZUL_MENU_GROUPS: MenuGroup[] = [
           it: "Funghi, huitlacoche, SCOBY, tortilla e peperoncino chile de árbol.",
         },
         price: 220,
+        image: "/images/menu/va-tostada.jpg",
         tags: ["vegan", "spicy", "glutenFree"],
       },
       {
@@ -510,6 +511,7 @@ export const VERDE_AZZUL_MENU_GROUPS: MenuGroup[] = [
           it: "Verdure, salmone, frutto della passione e nopal.",
         },
         price: 320,
+        image: "/images/menu/va-risotto-cebada.jpg",
       },
       {
         id: "va-chambarete",
@@ -530,6 +532,7 @@ export const VERDE_AZZUL_MENU_GROUPS: MenuGroup[] = [
           it: "Stinco di manzo, peperoncino guajillo e contorno del giorno dello chef.",
         },
         price: 440,
+        image: "/images/menu/va-chambarete.jpg",
         tags: ["signature"],
       },
       {
@@ -571,6 +574,7 @@ export const VERDE_AZZUL_MENU_GROUPS: MenuGroup[] = [
           it: "Pollo, manioca, chorizo, cipolla, pomodoro e carbone.",
         },
         price: 290,
+        image: "/images/menu/va-ave-carbon.jpg",
       },
     ],
   },
