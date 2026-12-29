@@ -56,14 +56,14 @@ export const VERDE_AZZUL_SUBTAB_SCHEDULES: Record<
   },
   pizzas: {
     openHour: 15,
-    closeHour: 22,
+    closeHour: 21.5,
     scheduleLabel: {
-      es: "3:00 PM – 10:00 PM",
-      en: "3:00 PM – 10:00 PM",
-      fr: "15h00 – 22h00",
-      de: "15:00 – 22:00 Uhr",
-      pt: "15:00 – 22:00",
-      it: "15:00 – 22:00",
+      es: "3:00 PM – 9:30 PM",
+      en: "3:00 PM – 9:30 PM",
+      fr: "15h00 – 21h30",
+      de: "15:00 – 21:30 Uhr",
+      pt: "15:00 – 21:30",
+      it: "15:00 – 21:30",
     },
   },
   desserts: {
