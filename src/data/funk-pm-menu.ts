@@ -56,6 +56,7 @@ export const FUNK_PM_MENU_GROUPS: MenuGroup[] = [
           it: "Manzo, koji, chipotle, bacon, cipolla, brioche alla patata dolce, lattuga, Gouda e patate a spicchi.",
         },
         price: 320,
+        image: "/images/menu/va-koji-burger.jpg",
         tags: ["signature"],
       },
       {

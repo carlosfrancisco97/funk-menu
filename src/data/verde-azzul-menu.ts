@@ -427,6 +427,7 @@ export const VERDE_AZZUL_MENU_GROUPS: MenuGroup[] = [
           it: "Manzo, koji, chipotle, pancetta, cipolla, brioche, lattuga e formaggio manchego.",
         },
         price: 310,
+        image: "/images/menu/va-koji-burger.jpg",
       },
       {
         id: "va-oleo",
