@@ -227,7 +227,11 @@ export function ItemPhotoModal({
             ref={(el) => {
               if (el?.complete && el.naturalWidth > 0) setImgLoaded(true);
             }}
-            src={item.image}
+            src={
+              item.image.startsWith("/") && !item.image.includes("?")
+                ? `${item.image}?v=orig`
+                : item.image
+            }
             alt={item.name[locale]}
             decoding="async"
             onLoad={() => setImgLoaded(true)}

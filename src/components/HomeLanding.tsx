@@ -140,7 +140,7 @@ export function HomeLanding({
               <div className="relative h-48 w-full overflow-hidden sm:h-52">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/brand/verde-azzul-cover.jpg"
+                  src="/images/brand/verde-azzul-cover.jpg?v=orig"
                   alt="VERDE AZZUL"
                   className="h-full w-full object-cover object-center transition duration-700 group-hover:scale-105"
                 />
@@ -236,7 +236,7 @@ export function HomeLanding({
             <div className="relative h-48 w-full overflow-hidden bg-neutral-100 sm:h-52">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/brand/drinks-cover.jpg"
+                src="/images/brand/drinks-cover.jpg?v=orig"
                 alt="Vinos y Bebidas VerdeAzzul"
                 className="h-full w-full object-cover object-center transition duration-700 group-hover:scale-105"
               />
