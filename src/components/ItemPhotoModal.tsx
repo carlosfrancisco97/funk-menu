@@ -205,7 +205,7 @@ export function ItemPhotoModal({
             ? { transform: `translate3d(0, ${dragY}px, 0)` }
             : undefined
         }
-        className={`relative flex max-h-[92dvh] w-full max-w-md flex-col overflow-hidden rounded-t-[30px] bg-white text-neutral-900 shadow-2xl ring-1 ring-black/10 will-change-transform sm:rounded-[30px] ${
+        className={`relative flex max-h-[95dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-[30px] bg-white text-neutral-900 shadow-2xl ring-1 ring-black/10 will-change-transform sm:rounded-[30px] ${
           isDragging
             ? "transition-none"
             : isShown
@@ -214,7 +214,7 @@ export function ItemPhotoModal({
         }`}
       >
         {/* Full-Bleed Hero Image Stage */}
-        <div className="relative aspect-square max-h-[54dvh] w-full shrink-0 overflow-hidden bg-neutral-900 sm:aspect-[5/4]">
+        <div className="relative aspect-[4/5] max-h-[68dvh] w-full shrink-0 overflow-hidden bg-neutral-900 sm:aspect-square sm:max-h-[66dvh]">
           {!imgLoaded && !imgError && (
             <div
               aria-hidden="true"
@@ -270,7 +270,7 @@ export function ItemPhotoModal({
         </div>
 
         {/* Overlapping Curved Editorial Body */}
-        <div className="relative z-10 -mt-5 flex flex-col rounded-t-[26px] bg-white px-5 pb-7 pt-5 sm:px-6">
+        <div className="relative z-10 -mt-4 flex flex-col overflow-y-auto rounded-t-[26px] bg-white px-5 pb-6 pt-5 sm:px-6">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-display text-[10px] font-bold uppercase tracking-[0.22em] text-neutral-400">
               {sectionBadge}
