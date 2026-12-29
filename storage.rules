@@ -1,0 +1,11 @@
+rules_version = '2';
+
+// Cloud Storage is not used by this static menu app.
+// Deny all client access to prevent unauthorized uploads, downloads, or billing abuse.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
